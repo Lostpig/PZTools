@@ -1,0 +1,76 @@
+﻿{
+  "namespaces": [
+    {
+      "namespace": "Base",
+      "fields": {
+        "OK": "OK",
+        "Cancel": "Cancel",
+        "Open": "Open",
+        "Close": "Close",
+        "Theme": "Theme",
+        "Light": "Light",
+        "Dark": "Dark",
+        "Delete": "Delete",
+        "Confirm": "Confirm",
+        "Alert": "Alert",
+        "Success": "Success",
+        "Warning": "Warning",
+        "Error": "Error",
+        "Info": "Infomation",
+        "Progress": "Progress",
+        "Title": "Title",
+        "Result": "Result",
+        "Language": "Language",
+        "MSG_SureToDelete": "Sure to delete?"
+      }
+    },
+    {
+      "namespace": "Feat",
+      "fields": {
+        "Setting": "Setting",
+        "FileScanner": "File scanner",
+        "PresetManager": "Preset manager",
+        "File": "File",
+        "Directory": "Directory",
+        "Choose": "Choose",
+        "ChooseFile": "Choose file",
+        "ChooseDirectory": "Choose directory",
+        "ChooseInput": "Choose input",
+        "ChooseOutput": "Choose output",
+        "ChooseSource": "Choose source",
+        "ChooseDestination": "Choose destination",
+        "Input": "Input",
+        "Output": "Output",
+        "Convert": "Convert",
+        "Start": "Start",
+        "Stop": "Stop",
+        "Wait": "Wait",
+        "Ready": "Ready",
+        "Completed": "Completed",
+        "Canceled": "Canceled",
+        "Parameter": "Parameter",
+        "Preset": "Preset",
+        "Scan": "Scan",
+        "Extension": "Extension",
+        "Count": "Count",
+        "Add": "Add",
+        "Action": "Action",
+        "Variants": "Variants",
+        "Save": "Save"
+      }
+    },
+    {
+      "namespace": "Msg",
+      "fields": {
+        "DirNotChoose": "Directory not choose!",
+        "DirNotExists": "Directory not exists!"
+      }
+    },
+    {
+      "namespace": "Desc",
+      "fields": {
+        "OK": "_MISS_OK"
+      }
+    }
+  ]
+}

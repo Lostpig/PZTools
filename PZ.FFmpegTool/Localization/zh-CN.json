@@ -1,0 +1,76 @@
+﻿{
+  "namespaces": [
+    {
+      "namespace": "Base",
+      "fields": {
+        "OK": "确定",
+        "Cancel": "取消",
+        "Open": "打开",
+        "Close": "关闭",
+        "Theme": "主题",
+        "Light": "亮",
+        "Dark": "暗",
+        "Delete": "删除",
+        "Confirm": "确认",
+        "Alert": "提醒",
+        "Success": "成功",
+        "Warning": "警告",
+        "Error": "错误",
+        "Info": "信息",
+        "Progress": "进度",
+        "Title": "标题",
+        "Result": "结果",
+        "Language": "语言",
+        "MSG_SureToDelete": "确定要删除吗？"
+      }
+    },
+    {
+      "namespace": "Feat",
+      "fields": {
+        "Setting": "设置",
+        "FileScanner": "文件扫描",
+        "PresetManager": "配置管理",
+        "File": "文件",
+        "Directory": "目录",
+        "Choose": "选择",
+        "ChooseFile": "选择文件",
+        "ChooseDirectory": "选择目录",
+        "ChooseInput": "选择输入",
+        "ChooseOutput": "选择输出",
+        "ChooseSource": "选择源",
+        "ChooseDestination": "选择目标",
+        "Input": "输入",
+        "Output": "输出",
+        "Convert": "转换",
+        "Start": "开始",
+        "Stop": "停止",
+        "Wait": "等待中",
+        "Ready": "准备中",
+        "Completed": "已完成",
+        "Canceled": "已取消",
+        "Parameter": "参数",
+        "Preset": "配置",
+        "Scan": "扫描",
+        "Extension": "扩展",
+        "Count": "数量",
+        "Add": "添加",
+        "Action": "操作",
+        "Variants": "变量",
+        "Save": "保存"
+      }
+    },
+    {
+      "namespace": "Msg",
+      "fields": {
+        "DirNotChoose": "未选择目录！",
+        "DirNotExists": "目录不存在！"
+      }
+    },
+    {
+      "namespace": "Desc",
+      "fields": {
+        "OK": "_MISS_OK"
+      }
+    }
+  ]
+}

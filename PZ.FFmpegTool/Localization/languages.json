@@ -1,0 +1,87 @@
+{
+  "languages": [
+    {
+      "value": "zh-CN",
+      "name": "中文"
+    },
+    {
+      "value": "en",
+      "name": "English"
+    }
+  ],
+  "default": "zh-CN",
+  "namespaces": [
+    {
+      "namespace": "Base",
+      "fields": [
+        "OK",
+        "Cancel",
+        "Open",
+        "Close",
+        "Theme",
+        "Light",
+        "Dark",
+        "Delete",
+        "Confirm",
+        "Alert",
+        "Success",
+        "Warning",
+        "Error",
+        "Info",
+        "Progress",
+        "Title",
+        "Result",
+        "Language",
+        "MSG_SureToDelete"
+      ]
+    },
+    {
+      "namespace": "Feat",
+      "fields": [
+        "Setting",
+        "FileScanner",
+        "PresetManager",
+        "File",
+        "Directory",
+        "Choose",
+        "ChooseFile",
+        "ChooseDirectory",
+        "ChooseInput",
+        "ChooseOutput",
+        "ChooseSource",
+        "ChooseDestination",
+        "Input",
+        "Output",
+        "Convert",
+        "Start",
+        "Stop",
+        "Wait",
+        "Ready",
+        "Completed",
+        "Canceled",
+        "Parameter",
+        "Preset",
+        "Scan",
+        "Extension",
+        "Count",
+        "Add",
+        "Action",
+        "Variants",
+        "Save"
+      ]
+    },
+    {
+      "namespace": "Msg",
+      "fields": [
+        "DirNotChoose",
+        "DirNotExists"
+      ]
+    },
+    {
+      "namespace": "Desc",
+      "fields": [
+        "OK"
+      ]
+    }
+  ]
+}
