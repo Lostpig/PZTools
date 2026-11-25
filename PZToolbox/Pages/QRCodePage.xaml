@@ -1,0 +1,84 @@
+﻿<Page x:Class="PZToolBox.Pages.QRCodePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:PZToolBox.Pages"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:pzc="clr-namespace:PZToolBox.Controls"
+      xmlns:pz="clr-namespace:PZToolBox"
+      d:DesignHeight="450"
+      d:DesignWidth="800"
+      d:DataContext="{d:DesignInstance local:QRCodePage, IsDesignTimeCreatable=False}"
+      mc:Ignorable="d">
+    <Grid Margin="0,0,0,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <pzc:CardPanel Grid.Row="0" Grid.ColumnSpan="4" Margin="0,20,0,0" 
+                       HeaderText="{Binding Path=(pz:Translations.ReadQRCode)}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" VerticalAlignment="Center" Content="{Binding Path=(pz:Translations.File)}" />
+                <ui:TextBox Grid.Row="1" Margin="0,5,0,5"
+                    PlaceholderText="{Binding Path=(pz:Translations.SelectFile)}" Text="{Binding ViewModel.SelectedFile}"/>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <ui:Button Content="{Binding Path=(pz:Translations.Decode)}" Command="{Binding ViewModel.ReadQRCodeCommand}"/>
+                    <Separator Height="24" Margin="4,0,4,0" />
+                    <ui:Button Content="{Binding Path=(pz:Translations.Open)}" Command="{Binding ViewModel.OpenFileCommand}"/>
+                </StackPanel>
+
+                <Label Margin="0,15,0,0" Grid.Row="3" VerticalAlignment="Center" Content="{Binding Path=(pz:Translations.Result)}" />
+                <ui:TextBox Grid.Row="4" Margin="0,5,0,5" Text="{Binding ViewModel.ResultText}" IsReadOnly="True"/>
+            </Grid>
+        </pzc:CardPanel>
+
+        <pzc:CardPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,20,0,0" 
+                       HeaderText="{Binding Path=(pz:Translations.CreateQRCode)}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                    <RowDefinition Height="auto"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" VerticalAlignment="Center" Content="{Binding Path=(pz:Translations.Text)}" />
+                <ui:TextBox Grid.Row="1" Margin="0,5,0,5"
+                    PlaceholderText="{Binding Path=(pz:Translations.InputText)}" Text="{Binding ViewModel.InputText}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Label VerticalAlignment="Center" Margin="0,0,5,0">ErrorCorrection</Label>
+                    <ComboBox ItemsSource="{Binding ViewModel.ErrorCorrections}" SelectedValue="{Binding ViewModel.SelectedErrorCorrection}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Separator Margin="5,0" />
+                    <ui:Button Grid.Row="2" HorizontalAlignment="Right"
+                           Content="{Binding Path=(pz:Translations.Create)}" Command="{Binding ViewModel.CreateQRCodeImageCommand}"/>
+                </StackPanel>
+
+
+                <ui:Image Grid.Row="3" 
+                          Width="{Binding ViewModel.ImageSize}" Height="{Binding ViewModel.ImageSize}"
+                          Source="{Binding ViewModel.ImgSource}" Visibility="{Binding ViewModel.ImageVisible}"></ui:Image>
+                <ui:Button Grid.Row="4" HorizontalAlignment="Right"  Visibility="{Binding ViewModel.ImageVisible}"
+                           Content="{Binding Path=(pz:Translations.SaveImage)}" Command="{Binding ViewModel.SaveQRCodeImageCommand}"/>
+            </Grid>
+        </pzc:CardPanel>
+    </Grid>
+</Page>

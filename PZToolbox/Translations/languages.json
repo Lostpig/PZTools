@@ -1,0 +1,60 @@
+{
+  "languages": [
+    {
+      "value": "zh",
+      "name": "中文"
+    },
+    {
+      "value": "en",
+      "name": "English"
+    }
+  ],
+  "default": "zh",
+  "fields": [
+    "HomePage",
+    "ComputeHashPage",
+    "SettingsPage",
+    "LocaleEncodingPage",
+    "QRCodePage",
+
+    "ComputeHash",
+    "Result",
+    "File",
+    "SelectFile",
+    "SelectDirectory",
+    "Text",
+    "InputText",
+    "Language",
+    "PleaseSelectFile",
+    "PleaseInputText",
+    "PleaseSelectDirectory",
+    "ConvertedPathes",
+    "RecordsNotFound",
+    "UndoConvertedPathes",
+    "ConvertText",
+    "ConvertDirectory",
+    "Converted",
+    "Convert",
+    "UndoConvert",
+    "Directory",
+    "Folder",
+    "Open",
+    "Computing",
+    "Cancel",
+    "OK",
+    "Close",
+    "Cancelled",
+    "HashComputationCancelled",
+    "CreateQRCode",
+    "ReadQRCode",
+    "Create",
+    "SaveImage",
+    "ImageNotAvailable",
+    "ImageSaved",
+    "Decode",
+
+    "Info",
+    "Warning",
+    "Error"
+  ]
+}
