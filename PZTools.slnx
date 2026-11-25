@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../PZ.RxAvalonia/PZ.RxAvalonia.Shared/PZ.RxAvalonia.Shared.csproj" />
+  <Project Path="../PZ.RxAvalonia/PZ.RxAvalonia/PZ.RxAvalonia.csproj" />
+  <Project Path="ES3CheatCryptr/ES3CheatCryptr.csproj" />
+  <Project Path="PZ.FFmpegTool/PZ.FFmpegTool.csproj" Id="f41cba99-b929-49ad-b063-0e4c1815c539" />
+  <Project Path="PZ.Tools/PZ.Tools.csproj" Id="dbfa5316-e81e-414f-ad3a-8b11b27887cf" />
+</Solution>
