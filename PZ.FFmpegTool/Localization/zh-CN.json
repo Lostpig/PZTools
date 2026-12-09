@@ -7,6 +7,8 @@
         "Cancel": "取消",
         "Open": "打开",
         "Close": "关闭",
+        "Add": "添加",
+        "Save": "保存",
         "Theme": "主题",
         "Light": "亮",
         "Dark": "暗",
@@ -21,55 +23,52 @@
         "Title": "标题",
         "Result": "结果",
         "Language": "语言",
+        "Operation": "操作",
         "MSG_SureToDelete": "确定要删除吗？"
       }
     },
     {
-      "namespace": "Feat",
+      "namespace": "Pages",
       "fields": {
-        "Setting": "设置",
-        "FileScanner": "文件扫描",
-        "PresetManager": "配置管理",
-        "File": "文件",
-        "Directory": "目录",
-        "Choose": "选择",
-        "ChooseFile": "选择文件",
-        "ChooseDirectory": "选择目录",
-        "ChooseInput": "选择输入",
-        "ChooseOutput": "选择输出",
-        "ChooseSource": "选择源",
-        "ChooseDestination": "选择目标",
-        "Input": "输入",
-        "Output": "输出",
-        "Convert": "转换",
-        "Start": "开始",
-        "Stop": "停止",
-        "Wait": "等待中",
-        "Ready": "准备中",
-        "Completed": "已完成",
-        "Canceled": "已取消",
-        "Parameter": "参数",
-        "Preset": "配置",
-        "Scan": "扫描",
-        "Extension": "扩展",
-        "Count": "数量",
+        "PresetManager": "预设管理",
+        "FilesScanner": "文件扫描",
+        "PresetRule": "预设规则",
+        "OutputRule": "输出规则",
+        "Settings": "设置"
+      }
+    },
+    {
+      "namespace": "PresetManager",
+      "fields": {
+        "Preset": "预设",
         "Add": "添加",
-        "Action": "操作",
-        "Variants": "变量",
-        "Save": "保存"
+        "Count": "数量",
+        "Label": "标签",
+        "Remark": "备注",
+        "Command": "命令",
+        "UpdateTime": "更新时间",
+        "MSG_PresetCannotDelete": "该预设已被规则配置使用，无法删除!"
       }
     },
     {
-      "namespace": "Msg",
+      "namespace": "FilesScanner",
       "fields": {
-        "DirNotChoose": "未选择目录！",
-        "DirNotExists": "目录不存在！"
+        "Directory": "目录",
+        "ChooseDirectory": "选择目录",
+        "Scan": "扫描",
+        "Extension": "扩展名",
+        "Count": "数量",
+        "Index": "序号",
+        "FileName": "文件名",
+        "FullPath": "完整路径",
+        "MSG_DirNotChoose": "请先选择目录",
+        "MSG_DirNotExists": "所选目录不存在"
       }
     },
     {
-      "namespace": "Desc",
+      "namespace": "Settings",
       "fields": {
-        "OK": "_MISS_OK"
+        "Variants": "变量"
       }
     }
   ]

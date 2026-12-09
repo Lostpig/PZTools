@@ -3,7 +3,8 @@ using PZ.RxAvalonia.Shared;
 using PZ.RxAvalonia.Shared.Extension;
 using PZ.RxAvalonia.Shared.Dialog;
 using PZ.FFmpegTool.Services;
-
+using LD = PZ.Localization.Settings;
+using PZ.FFmpegTool.Tables;
 
 namespace PZ.FFmpegTool.Modules.Settings;
 
@@ -18,7 +19,7 @@ internal class VariantsDialog : DialogContentBase<int>
                     .Spacing(8)
                     .Margin(0, 8)
                     .Children(
-                        PzText(LL.Feat.Variants, "H4")
+                        PzText(LD.Variants, "H4")
                             .Align(Aligns.Bottom)
                             .Theme(StaticResource<ControlTheme>("TitleTextBlock"))
                     ),
@@ -27,11 +28,11 @@ internal class VariantsDialog : DialogContentBase<int>
                         new ItemsControl()
                             .ItemsPanel(VStackPanel().Spacing(4))
                             .ItemsSource(() => Variants)
-                            .ItemTemplate<KeyValuePair<string, string>, ItemsControl>(VariantItemTemplate)
+                            .ItemTemplate<VariantTable, ItemsControl>(VariantItemTemplate)
                     )
             );
     }
-    private static Grid VariantItemTemplate(KeyValuePair<string, string> item)
+    private static Grid VariantItemTemplate(VariantTable item)
     {
         return PzGrid(cols: "150, *")
             .Classes("ListRow")
@@ -41,18 +42,18 @@ internal class VariantsDialog : DialogContentBase<int>
             );
     }
 
-    private readonly IEnumerable<KeyValuePair<string, string>> Variants;
+    private readonly IEnumerable<VariantTable> Variants;
     public VariantsDialog(VariantsService variants) : base()
     {
         Width = 480;
         Height = 480;
-        Title = LL.Feat.Variants;
+        Title = LD.Variants;
         Variants = variants.GetAll() ?? [];
     }
 
     public override DialogReturn<int> GetReturn(Uc.DialogResult buttonValue)
     {
-        return new DialogReturn<int>(0, buttonValue);
+        return new(0, buttonValue);
     }
     public override bool Check(Uc.DialogResult buttonValue) => true;
     public override DialogButton[] Buttons()

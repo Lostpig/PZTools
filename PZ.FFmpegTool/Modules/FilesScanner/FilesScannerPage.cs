@@ -1,5 +1,4 @@
-﻿using Avalonia.Media;
-using Avalonia.Platform.Storage;
+﻿using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using PZ.FFmpegTool.Modules.Shared;
 using PZ.RxAvalonia.Reactive;
@@ -7,6 +6,7 @@ using PZ.RxAvalonia.Shared;
 using PZ.RxAvalonia.Shared.Extension;
 using PZ.RxAvalonia.Shared.Service;
 using System.Reactive.Subjects;
+using LD = PZ.Localization.FilesScanner;
 
 namespace PZ.FFmpegTool.Modules.FilesScanner;
 
@@ -21,63 +21,62 @@ internal sealed class FilesScannerPage(FilesScannerPageModel Model) : PZPage
                 PzGrid(cols: "150, *, auto")
                     .ColumnSpacing(8)
                     .Children(
-                        PzText(() => LL.Feat.Directory).Align(Aligns.VCenter).Col(0),
+                        PzText(() => LD.Directory).Align(Aligns.VCenter).Col(0),
                         PzTextBox(Model.Source).IsReadOnly(true).Col(1),
-                        PzButton(() => LL.Feat.ChooseDirectory).Col(2).OnClick(_ => Model.ChooseDirectory())
+                        PzButton(() => LD.ChooseDirectory).Width(120)
+                            .Col(2).OnClick(_ => Model.ChooseDirectory())
                     ),
                 PzGrid(cols: "*, auto")
                     .ColumnSpacing(8)
                     .Children(
-                        PzButton(() => LL.Feat.Scan).Align(Aligns.Right).Col(1).OnClick(_ => Model.ScanDirectory())
+                        PzButton(() => LD.Scan).Width(120)
+                            .Col(1).OnClick(_ => Model.ScanDirectory())
                     )
             );
 
-        return new Border()
-            .BorderThickness(0, 0, 0, 1)
-            .BorderBrush(StaticColor("SemiColorBorder"))
+        return PzBorder(bottom: 1)
             .Padding(16)
             .Child(content);
     }
-    private Border BuildResultPanel()
+    private Grid BuildResultPanel()
     {
-        return new Border()
-            .BorderThickness(1, 1, 1, 1)
-            .CornerRadius(8)
-            .BorderBrush(StaticColor("SemiColorBorder"))
-            .Padding(16)
-            .Child(
-                new DockPanel()
-                .Children(
-                    PzGrid(cols: "200, 1*")
-                    .Dock(Dock.Top)
-                    .Classes("ListRowHeader")
-                    .Children(
-                        PzText(() => LL.Feat.Extension).Col(0).TextAlignment(TextAlignment.Left),
-                        PzText(() => LL.Feat.Count).Col(1)
-                    ),
-                    new ItemsControl()
-                    .Dock(Dock.Bottom)
-                    .ItemsPanel(VStackPanel(Aligns.HStretch).Spacing(5))
-                    .ItemsSourceEx(Model.Result)
-                    .ItemTemplate<KeyValuePair<string, int>, ItemsControl>(ItemTemplate)
-                )
+        return PzGrid(rows: "auto, *")
+        .Children(
+            PzGrid(cols: "80, 200, *, 200").Row(0)
+            .Classes("ListRowHeader")
+            .Children(
+                PzText(() => LD.Index).Col(0),
+                PzText(() => LD.FileName).Col(1),
+                PzText(() => LD.FullPath).Col(2),
+                PzText(() => LL.Base.Operation).Col(3)
+            ),
+            new ScrollViewer().Row(1)
+            .Content(
+                new ItemsControl()
+                .ItemsPanel(VStackPanel(Aligns.HStretch).Spacing(5))
+                .ItemsSourceEx(Model.Results)
+                .ItemTemplate<ScanResult, ItemsControl>(ItemTemplate)
+            )
+        );
 
-
-            );
-
-        static Grid ItemTemplate(KeyValuePair<string, int> item)
+        Grid ItemTemplate(ScanResult item)
         {
-            return PzGrid(cols: "200, 1*")
+            return PzGrid(cols: "80, 200, *, 200")
                 .Classes("ListRow")
                 .Children(
-                    PzText(item.Key).Col(0),
-                    PzText(item.Value.ToString()).Col(1)
+                    PzText(item.Index.ToString()).Col(0),
+                    PzText(item.FileName).Col(1),
+                    PzText(item.FilePath).Col(2),
+                    HStackPanel(Aligns.HCenter).Col(3)
+                    .Spacing(10).Children(
+                        IconButton(MIcon.Add).OnClick(_ => Model.AddTask(item))
+                    )
                 );
         }
     }
     protected override Control Build()
     {
-        return PzGrid(rows: "auto, auto")
+        return PzGrid(rows: "auto, *")
             .RowSpacing(8)
             .Children(
                 BuildInputPanel().Row(0),
@@ -86,10 +85,15 @@ internal sealed class FilesScannerPage(FilesScannerPageModel Model) : PZPage
     }
 }
 
+internal record ScanResult(int Index, string FilePath)
+{
+    public string Extension => Path.GetExtension(FilePath).ToLower();
+    public string FileName => Path.GetFileName(FilePath);
+}
 internal sealed class FilesScannerPageModel(NotificationService Notification) : PZPageModel
 {
     public BehaviorSubject<string?> Source { get; init; } = new("");
-    public ReactiveList<KeyValuePair<string, int>> Result { get; init; } = [];
+    public ReactiveList<ScanResult> Results { get; init; } = [];
 
     public async void ChooseDirectory()
     {
@@ -107,30 +111,23 @@ internal sealed class FilesScannerPageModel(NotificationService Notification) : 
     {
         if (string.IsNullOrWhiteSpace(Source.Value))
         {
-            Notification.Error(LL.Msg.DirNotChoose);
+            Notification.Error(LD.MSG_DirNotChoose);
             return;
         }
         if (!Directory.Exists(Source.Value))
         {
-            Notification.Error(LL.Msg.DirNotExists);
+            Notification.Error(LD.MSG_DirNotExists);
             return;
         }
 
         var files = Directory.GetFiles(Source.Value, "*", SearchOption.AllDirectories);
         var result = new Dictionary<string, int>();
 
-        foreach (var f in files)
-        {
-            var ext = Path.GetExtension(f).ToLower();
-            if (string.IsNullOrWhiteSpace(ext))
-            {
-                ext = "?";
-            }
+        Results.ReplaceAll(files.Select((file, index) => new ScanResult(index + 1, file)));
+    }
 
-            if (!result.ContainsKey(ext)) result[ext] = 0;
-            result[ext]++;
-        }
-
-        Result.ReplaceAll(result);
+    public void AddTask(ScanResult item)
+    {
+        // Implementation for adding task
     }
 }

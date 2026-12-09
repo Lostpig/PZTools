@@ -18,6 +18,8 @@
         "Cancel",
         "Open",
         "Close",
+        "Add",
+        "Save",
         "Theme",
         "Light",
         "Dark",
@@ -32,55 +34,74 @@
         "Title",
         "Result",
         "Language",
+        "Operation",
         "MSG_SureToDelete"
       ]
     },
     {
-      "namespace": "Feat",
+      "namespace": "Pages",
       "fields": [
-        "Setting",
-        "FileScanner",
         "PresetManager",
-        "File",
-        "Directory",
-        "Choose",
-        "ChooseFile",
-        "ChooseDirectory",
-        "ChooseInput",
-        "ChooseOutput",
-        "ChooseSource",
-        "ChooseDestination",
-        "Input",
-        "Output",
-        "Convert",
+        "FilesScanner",
+        "PresetRule",
+        "OutputRule",
+        "Settings"
+      ]
+    },
+    {
+      "namespace": "TaskQueue",
+      "fields": [
+        "CreateTask",
         "Start",
         "Stop",
-        "Wait",
-        "Ready",
+        "StartAll",
+        "StopAll",
+        "All",
         "Completed",
-        "Canceled",
-        "Parameter",
+        "UnCompleted",
+        "FileName",
+        "Status",
+        "Progress",
+        "Speed",
+        "Size",
+        "Duration",
+        "Pending",
+        "Running",
+        "Failed"
+      ]
+    },
+    {
+      "namespace": "PresetManager",
+      "fields": [
         "Preset",
+        "Add",
+        "Count",
+        "Label",
+        "Remark",
+        "Command",
+        "UpdateTime",
+        "MSG_PresetCannotDelete"
+      ]
+    },
+    {
+      "namespace": "FilesScanner",
+      "fields": [
+        "Directory",
+        "ChooseDirectory",
         "Scan",
         "Extension",
         "Count",
-        "Add",
-        "Action",
-        "Variants",
-        "Save"
+        "Index",
+        "FileName",
+        "FullPath",
+        "MSG_DirNotChoose",
+        "MSG_DirNotExists"
       ]
     },
     {
-      "namespace": "Msg",
+      "namespace": "Settings",
       "fields": [
-        "DirNotChoose",
-        "DirNotExists"
-      ]
-    },
-    {
-      "namespace": "Desc",
-      "fields": [
-        "OK"
+        "Variants"
       ]
     }
   ]

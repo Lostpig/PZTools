@@ -20,16 +20,18 @@ internal sealed class Program
     [STAThread]
     public static void Main(string[] args) => BuildAvaloniaApp(args);
 
-    private static void InitializeApplication()
+    private static void InitializeApplication(out DBService db, out MainWindow mainWindow, out LogService logger)
     {
         ServiceCollection services = new();
 
         // services
-        VariantsService variants = new();
+        db = new();
+        logger = new();
+        VariantsService variants = new(db);
         BroadcastService broadcast = new();
-        MainWindow mainWindow = new(variants, broadcast);
+        mainWindow = new(variants, broadcast);
 
-        ExceptionService exceptionService = new(broadcast, _logger);
+        ExceptionService exceptionService = new(broadcast, logger);
         LL.Updater langUpdater = new();
         TranslateService translate = new(langUpdater, exceptionService, broadcast);
 
@@ -42,7 +44,8 @@ internal sealed class Program
         DialogService dialogService = new(mainWindow);
         PageRouter router = new(Routes.Pages);
 
-        services.AddSingleton(_logger);
+        services.AddSingleton(db);
+        services.AddSingleton(logger);
         services.AddSingleton(variants);
         services.AddSingleton(broadcast);
         services.AddSingleton(exceptionService);
@@ -53,7 +56,7 @@ internal sealed class Program
 
         // page models
         services.AddSingleton<Modules.Settings.SettingsPageModel>();
-        services.AddSingleton<Modules.ParameterManager.ParameterManagerPageModel>();
+        services.AddSingleton<Modules.PresetManager.PresetManagerPageModel>();
         services.AddSingleton<Modules.FilesScanner.FilesScannerPageModel>();
 
         var sp = services.BuildServiceProvider();
@@ -89,23 +92,22 @@ internal sealed class Program
         //     //app.UseManagedSystemDialogs();
         // }
 
-        InitializeApplication();
-        var mainWin = ApplicationContext.Current.GetInstance<MainWindow>();
-        lifetime.MainWindow = mainWin;
-        mainWin.SetView(new MainView());
+        InitializeApplication(out DBService db, out MainWindow mainWindow, out LogService logger);
+        lifetime.MainWindow = mainWindow;
+        mainWindow.SetView(new MainView());
 
-        Dispatcher.UIThread.UnhandledException += OnUnhandledException;
+        lifetime.Exit += (sender, e) =>
+        {
+            db.Dispose();
+        };
+        Dispatcher.UIThread.UnhandledException += (s, e)=>
+        {
+            logger.Error(e.Exception);
+            // Optionally prevent the application from crashing
+            e.Handled = true;
+        };
+
         lifetime.Start(args);
-    }
-
-    private static readonly LogService _logger = new();
-    private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
-    {
-        // Log the exception
-        _logger.Error(e.Exception);
-
-        // Optionally prevent the application from crashing
-        e.Handled = true;
     }
 }
 

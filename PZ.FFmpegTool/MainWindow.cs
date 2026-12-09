@@ -97,9 +97,9 @@ internal class MainWindow : UrsaWindow
     {
         Content = view;
     }
-    protected override void OnClosing(WindowClosingEventArgs e)
+    protected override void OnClosed(EventArgs e)
     {
-        base.OnClosing(e);
-        variants.Close();
+        base.OnClosed(e);
+        Environment.Exit(0);
     }
 }

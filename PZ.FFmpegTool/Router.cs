@@ -4,15 +4,14 @@ using PZ.FFmpegTool.Modules.Shared;
 using PZ.RxAvalonia.Shared;
 
 namespace PZ.FFmpegTool;
-using LF = LL.Feat;
 
 internal class Routes
 {
     static public readonly NavItem[] Pages = [
-        new("PresetManager", () => LF.PresetManager, MIcon.Files, typeof(Modules.ParameterManager.ParameterManagerPage)),
-        new("FilesScanner", () => LF.FileScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
+        new("PresetManager", () => LL.Pages.PresetManager, MIcon.Files, typeof(Modules.PresetManager.PresetManagerPage)),
+        new("FilesScanner", () => LL.Pages.FilesScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
         NavItem.Separator,
-        new("Setting", () => LF.Setting, MIcon.Settings, typeof(Modules.Settings.SettingsPage)),
+        new("Setting", () => LL.Pages.Settings, MIcon.Settings, typeof(Modules.Settings.SettingsPage)),
 #if DEBUG
         new("Dev", () => "Dev", MIcon.DeveloperBoard, typeof(Modules.Dev.DevPage)),
 #endif

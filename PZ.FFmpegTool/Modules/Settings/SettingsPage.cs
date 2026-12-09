@@ -3,6 +3,7 @@ using PZ.FFmpegTool.Modules.Shared;
 using PZ.FFmpegTool.Services;
 using PZ.RxAvalonia.Shared.Extension;
 using PZ.RxAvalonia.Shared.Service;
+using LD = PZ.Localization.Settings;
 
 namespace PZ.FFmpegTool.Modules.Settings;
 
@@ -44,7 +45,7 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
             .Padding(16)
             .Child(
                 VStackPanel().Children(
-                    PzText(() => LL.Feat.Setting, "H4")
+                    PzText(() => LL.Pages.Settings, "H4")
                         .Theme(StaticResource<ControlTheme>("TitleTextBlock"))
                         .Margin(0, 16),
                     content
@@ -57,7 +58,7 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
             .Padding(16)
             .Child(
                 HStackPanel().Children(
-                    PzButton(() => LL.Feat.Variants, "H4").OnClick(_ => Model.ShowVariants())
+                    PzButton(() => LD.Variants, "H4").OnClick(_ => Model.ShowVariants())
                 )
             );
     }

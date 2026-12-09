@@ -7,6 +7,8 @@
         "Cancel": "Cancel",
         "Open": "Open",
         "Close": "Close",
+        "Add": "_MISS_Add",
+        "Save": "_MISS_Save",
         "Theme": "Theme",
         "Light": "Light",
         "Dark": "Dark",
@@ -21,55 +23,52 @@
         "Title": "Title",
         "Result": "Result",
         "Language": "Language",
+        "Operation": "_MISS_Operation",
         "MSG_SureToDelete": "Sure to delete?"
       }
     },
     {
-      "namespace": "Feat",
+      "namespace": "Pages",
       "fields": {
-        "Setting": "Setting",
-        "FileScanner": "File scanner",
-        "PresetManager": "Preset manager",
-        "File": "File",
-        "Directory": "Directory",
-        "Choose": "Choose",
-        "ChooseFile": "Choose file",
-        "ChooseDirectory": "Choose directory",
-        "ChooseInput": "Choose input",
-        "ChooseOutput": "Choose output",
-        "ChooseSource": "Choose source",
-        "ChooseDestination": "Choose destination",
-        "Input": "Input",
-        "Output": "Output",
-        "Convert": "Convert",
-        "Start": "Start",
-        "Stop": "Stop",
-        "Wait": "Wait",
-        "Ready": "Ready",
-        "Completed": "Completed",
-        "Canceled": "Canceled",
-        "Parameter": "Parameter",
-        "Preset": "Preset",
-        "Scan": "Scan",
-        "Extension": "Extension",
-        "Count": "Count",
-        "Add": "Add",
-        "Action": "Action",
-        "Variants": "Variants",
-        "Save": "Save"
+        "PresetManager": "_MISS_PresetManager",
+        "FilesScanner": "_MISS_FilesScanner",
+        "PresetRule": "_MISS_PresetRule",
+        "OutputRule": "_MISS_OutputRule",
+        "Settings": "_MISS_Settings"
       }
     },
     {
-      "namespace": "Msg",
+      "namespace": "PresetManager",
       "fields": {
-        "DirNotChoose": "Directory not choose!",
-        "DirNotExists": "Directory not exists!"
+        "Preset": "_MISS_Preset",
+        "Add": "_MISS_Add",
+        "Count": "_MISS_Count",
+        "Label": "_MISS_Label",
+        "Remark": "_MISS_Remark",
+        "Command": "_MISS_Command",
+        "UpdateTime": "_MISS_UpdateTime",
+        "MSG_PresetCannotDelete": "_MISS_MSG_PresetCannotDelete"
       }
     },
     {
-      "namespace": "Desc",
+      "namespace": "FilesScanner",
       "fields": {
-        "OK": "_MISS_OK"
+        "Directory": "_MISS_Directory",
+        "ChooseDirectory": "_MISS_ChooseDirectory",
+        "Scan": "_MISS_Scan",
+        "Extension": "_MISS_Extension",
+        "Count": "_MISS_Count",
+        "Index": "_MISS_Index",
+        "FileName": "_MISS_FileName",
+        "FullPath": "_MISS_FullPath",
+        "MSG_DirNotChoose": "_MISS_MSG_DirNotChoose",
+        "MSG_DirNotExists": "_MISS_MSG_DirNotExists"
+      }
+    },
+    {
+      "namespace": "Settings",
+      "fields": {
+        "Variants": "_MISS_Variants"
       }
     }
   ]
