@@ -58,12 +58,13 @@ internal sealed class Program
         services.AddSingleton<Modules.Settings.SettingsPageModel>();
         services.AddSingleton<Modules.PresetManager.PresetManagerPageModel>();
         services.AddSingleton<Modules.FilesScanner.FilesScannerPageModel>();
+        services.AddSingleton<Modules.TaskQueue.TaskQueuePageModel>();
 
         var sp = services.BuildServiceProvider();
         PageLocator pageLocator = new(sp);
 
         ApplicationContext.Current.SetInstance(mainWindow);
-        ApplicationContext.Current.SetInstance(sp);
+        ApplicationContext.Current.SetInstance<IServiceProvider>(sp);
         ApplicationContext.Current.SetInstance(pageLocator);
     }
 

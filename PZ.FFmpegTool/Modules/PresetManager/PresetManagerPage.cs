@@ -1,5 +1,4 @@
-﻿using Avalonia.Controls.Primitives;
-using Avalonia.Media;
+﻿using Avalonia.Media;
 using PZ.FFmpegTool.Modules.Shared;
 using PZ.FFmpegTool.Services;
 using PZ.RxAvalonia.Reactive;

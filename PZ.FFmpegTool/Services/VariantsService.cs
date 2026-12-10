@@ -7,6 +7,7 @@ internal static class VariantFields
 {
     public static string Language = "language";
     public static string Theme = "theme";
+    public static string FfmpegPath = "ffmpeg_path";
 }
 
 internal class VariantsService(DBService db)

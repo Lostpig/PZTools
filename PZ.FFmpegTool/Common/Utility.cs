@@ -14,4 +14,22 @@ internal static class Utility
     {
         return Guid.NewGuid().ToString("N");
     }
+
+    public static readonly string[] VideoExts = [
+        "*.asf", 
+        "*.avi", 
+        "*.mp4", 
+        "*.mov", 
+        "*.wmv", 
+        "*.flv", 
+        "*.mkv", 
+        "*.webm", 
+        "*.m4v", 
+        "*.3gp", 
+        "*.mpeg", 
+        "*.mpg", 
+        "*.rmvb", 
+        "*.ts", 
+        "*.vob"
+    ];
 }

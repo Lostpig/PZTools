@@ -1,15 +1,26 @@
-﻿using Avalonia.Styling;
+﻿using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using PZ.FFmpegTool.Modules.Shared;
 using PZ.FFmpegTool.Services;
 using PZ.RxAvalonia.Shared.Extension;
 using PZ.RxAvalonia.Shared.Service;
+using System.Reactive.Subjects;
 using LD = PZ.Localization.Settings;
 
 namespace PZ.FFmpegTool.Modules.Settings;
 
 internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Translate) : PZPage
 {
-    protected override StyleGroup? BuildStyles() => Shared.Styles.ListStyles();
+    protected override StyleGroup? BuildStyles() => [
+        new StyleGroup(s => s.Class("Settings").Descendant())
+        {
+            new Style<TextBlock>(s => s.Class("Label"))
+                .Width(150)
+                .VerticalAlignment(Avalonia.Layout.VerticalAlignment.Center)
+                .TextAlignment(TextAlignment.Right),
+        }
+    ];
 
     private static readonly string[] ThemeNames = ["default", "dark", "light"];
 
@@ -23,20 +34,33 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
 
     private Border BuildSettingItems()
     {
-        var content = PzGrid(cols: "150, *", rows: "auto, auto")
-            .RowSpacing(8)
+        var content = VStackPanel()
+            .Spacing(12)
+            .Classes("Settings")
             .Children(
-                PzText(() => LL.Base.Language).Cell(0, 0),
-                new ComboBox().Width(200).Cell(1, 0)
+                HStackPanel().Spacing(16)
+                .Children(
+                    PzText(() => LL.Base.Language, "Label"),
+                    new ComboBox().Width(200).Cell(1, 0)
                     .ItemsSource(() => Translate.Languages)
                     .ItemTemplate<LanguageItem, ComboBox>(l => PzText(l?.Name ?? ""))
                     .SelectedValue(() => Model.CurrentLanguge)
-                    .OnSelectionChanged(Model.SelectLanguage),
-                PzText(() => LL.Base.Theme).Cell(0, 1),
-                new ComboBox().Width(200).Cell(1, 1)
+                    .OnSelectionChanged(Model.SelectLanguage)
+                ),
+                HStackPanel().Spacing(16)
+                .Children(
+                    PzText(() => LL.Base.Theme, "Label"),
+                    new ComboBox().Width(200).Cell(1, 1)
                     .ItemsSource(() => ThemeNames)
                     .SelectedValue(() => Model.CurrentTheme)
                     .OnSelectionChanged(Model.SelectTheme)
+                ),
+                HStackPanel().Spacing(16)
+                .Children(
+                    PzText(() => LD.FfmpegPath, "Label"),
+                    PzTextBox(Model.FfmpegPath).Width(240).IsReadOnly(true),
+                    PzButton(() => LD.Choose).OnClick(_ => Model.ChooseFfmpegPath())
+                )
             );
 
         return new Border()
@@ -78,6 +102,7 @@ internal sealed class SettingsPageModel(TranslateService Translate, VariantsServ
 {
     public LanguageItem? CurrentLanguge { get; private set; }
     public string CurrentTheme { get; private set; } = "default";
+    public BehaviorSubject<string?> FfmpegPath { get; private set; } = new("");
 
     private static string GetThemeName()
     {
@@ -89,6 +114,8 @@ internal sealed class SettingsPageModel(TranslateService Translate, VariantsServ
     {
         CurrentLanguge = Translate.Current;
         CurrentTheme = GetThemeName();
+        var ffPath = Variants.GetVariant(VariantFields.FfmpegPath);
+        FfmpegPath.OnNext(ffPath);
     }
     public void SelectLanguage(SelectionChangedEventArgs e)
     {
@@ -125,5 +152,28 @@ internal sealed class SettingsPageModel(TranslateService Translate, VariantsServ
     public async void ShowVariants()
     {
         await Dialog.ShowDialog(new VariantsDialog(Variants));
+    }
+    public async void ChooseFfmpegPath()
+    {
+        var result = await WindowStorage.OpenFilePickerAsync(new FilePickerOpenOptions()
+        {
+            Title = LD.FfmpegPath,
+            FileTypeFilter = [new("ffmpeg.exe") { Patterns = ["ffmpeg.exe"] }],
+            AllowMultiple = false,
+        });
+
+        if (result.Count > 0)
+        {
+            var p = result[0].Path.LocalPath;
+            var filename = Path.GetFileName(p);
+            if (filename != "ffmpeg.exe")
+            {
+                _ = Dialog.Alert(LD.MSG_NotFfmpegexe);
+                return;
+            }
+
+            Variants.SetVariant(VariantFields.FfmpegPath, p);
+            FfmpegPath.OnNext(p);
+        }
     }
 }

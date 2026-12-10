@@ -140,8 +140,8 @@ internal static partial class FfmpegLogParser
         // 音频输出等场景可能没有 time=，N/A 一律按 0 处理
         var time = TryMatchTimeSpan(TimePattern(), message, out var timeValue) ? timeValue : TimeSpan.Zero;
 
-        // elapsed 是新版 ffmpeg 才有的实际耗时；旧版没有该字段时退化为已编码时长
-        var elapsed = TryMatchTimeSpan(ElapsedPattern(), message, out var elapsedValue) ? elapsedValue : time;
+        // elapsed 是新版 ffmpeg 才有的实际耗时；旧版没有该字段时设为0
+        var elapsed = TryMatchTimeSpan(ElapsedPattern(), message, out var elapsedValue) ? elapsedValue : TimeSpan.Zero;
 
         return new FFProgress(frame, size, speed, time, elapsed);
     }

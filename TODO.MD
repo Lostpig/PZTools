@@ -1,7 +1,6 @@
 ﻿## TODO
 
 ## PZTools
-  + 迁移到Shared
   
 ## PZ.FFMpegTool
   + 参数配置

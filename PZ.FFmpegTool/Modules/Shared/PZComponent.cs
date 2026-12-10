@@ -11,7 +11,7 @@ internal abstract class PZComponent(ViewInitializationStrategy strategy = ViewIn
     : ComponentBase(strategy)
 {
     protected static Application App => ApplicationContext.Current.GetInstance<Application>();
-    protected static ServiceProvider Provider => ApplicationContext.Current.GetInstance<ServiceProvider>();
+    protected static IServiceProvider Provider => ApplicationContext.Current.GetInstance<IServiceProvider>();
 
     protected static T? TypeConverter<T>(object? obj) => obj is T t ? t : default;
     protected ControlTheme? StaticTheme(string themeName) => StaticResource<ControlTheme>(themeName);
@@ -38,7 +38,7 @@ internal abstract class PZPage : PZComponent
 internal abstract class PZPageModel
 {
     protected static Application App => ApplicationContext.Current.GetInstance<Application>();
-    protected static ServiceProvider Provider => ApplicationContext.Current.GetInstance<ServiceProvider>();
+    protected static IServiceProvider Provider => ApplicationContext.Current.GetInstance<IServiceProvider>();
     protected static IStorageProvider WindowStorage = ApplicationContext.Current.GetInstance<MainWindow>().StorageProvider;
 
 }

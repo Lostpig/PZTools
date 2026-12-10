@@ -8,6 +8,8 @@ namespace PZ.FFmpegTool;
 internal class Routes
 {
     static public readonly NavItem[] Pages = [
+        new("TaskQueue", () => LL.Pages.TaskQueue, MIcon.Queue, typeof(Modules.TaskQueue.TaskQueuePage)),
+        NavItem.Separator,
         new("PresetManager", () => LL.Pages.PresetManager, MIcon.Files, typeof(Modules.PresetManager.PresetManagerPage)),
         new("FilesScanner", () => LL.Pages.FilesScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
         NavItem.Separator,

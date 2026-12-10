@@ -1,5 +1,4 @@
-﻿using Avalonia.Logging;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using PZ.FFmpegTool.Common;
 using PZ.RxAvalonia.Shared;
 using PZ.RxAvalonia.Shared.Service;
@@ -9,17 +8,17 @@ using System.Text;
 
 namespace PZ.FFmpegTool.Modules.TaskQueue;
 
-internal sealed class TaskContext(Tables.FfMpegTask task)
+internal sealed class TaskContext : IDisposable
 {
-    public LogService Logger = ApplicationContext.Current.GetInstance<ServiceProvider>().GetRequiredService<LogService>();
-    public object Lock { get; } = new();
-    public Tables.FfMpegTask Task { get; } = task;
-    public long Size { get; private set; } = 0;
+    private readonly LogService Logger;
+    public Tables.FfMpegTask Task { get; }
+    public long Size => IsCompleted ? Task.DestSize : Progress?.Size ?? 0;
     public string SizeText => Size > 0 ? $"{Size / 1024.0 / 1024.0:f1} MB" : "0 MB";
+    public double ExpectSize => ProgressPercent > 0 ? Size / ProgressPercent : 0;
+    public string ExpectSizeText => ExpectSize > 0 ? $"{ExpectSize / 1024.0 / 1024.0:f1} MB" : "0 MB";
     public bool IsCompleted => Task.Status == Tables.TaskStatus.Completed;
     public bool IsRunning => Task.Status == Tables.TaskStatus.Running;
     public bool IsStopped => Task.Status == Tables.TaskStatus.Completed || Task.Status == Tables.TaskStatus.Stop || Task.Status == Tables.TaskStatus.Failed;
-    public int ProcessId { get; private set; } = 0;
     public DateTime StartTime { get; private set; } = DateTime.MinValue;
 
     private Subject<System.Reactive.Unit> Changer { get; } = new();
@@ -31,6 +30,7 @@ internal sealed class TaskContext(Tables.FfMpegTask task)
     {
         get
         {
+            if (IsCompleted) return 1;
             if (InputMeta is not null && Progress is not null)
             {
                 return Progress.Time / InputMeta.Duration;
@@ -39,15 +39,25 @@ internal sealed class TaskContext(Tables.FfMpegTask task)
         }
     }
     public float Speed => Progress?.Speed ?? 0;
-    public void SetInputMeta(FFInputMeta inputMeta)
+    public TimeSpan Elapsed
     {
-        InputMeta = inputMeta;
-    }
-    public void SetProgress(FFProgress progress)
-    {
-        Progress = progress;
+        get
+        {
+            if (IsRunning) return DateTime.Now - StartTime;
+            if (IsCompleted) return Task.Elapsed;
+            return TimeSpan.Zero;
+        }
     }
 
+    public TaskContext(Tables.FfMpegTask task)
+    {
+        Task = task;
+        var sp = ApplicationContext.Current.GetInstance<IServiceProvider>();
+        Logger = sp.GetRequiredService<LogService>();
+    }
+
+    private Process? FfMpegProcess;
+    private object Lock { get; } = new();
     private bool CancelFlag { get; set; } = false;
     public void Ready()
     {
@@ -57,10 +67,9 @@ internal sealed class TaskContext(Tables.FfMpegTask task)
             {
                 Task.Status = Tables.TaskStatus.Pending;
             }
-            Update();
         }
     }
-    public async Task Start()
+    public async Task Start(string ffPath)
     {
         if (Task.Status == Tables.TaskStatus.Pending)
         {
@@ -68,132 +77,95 @@ internal sealed class TaskContext(Tables.FfMpegTask task)
             {
                 Task.Status = Tables.TaskStatus.Running;
                 CancelFlag = false;
+                StartTime = DateTime.Now;
             }
-            Update();
-            await Excute();
+            await Excute(ffPath);
         }
     }
     public void Stop()
     {
-        if (Task.Status == Tables.TaskStatus.Running || Task.Status == Tables.TaskStatus.Pending)
+        if (Task.Status == Tables.TaskStatus.Pending)
         {
-            lock (Lock)
-            {
-                Task.Status = Tables.TaskStatus.Stop;
-                CancelFlag = true;
-            }
-
+            Task.Status = Tables.TaskStatus.Stop;
+            return;
         }
 
-        if (ProcessId > 0)
+        if (Task.Status == Tables.TaskStatus.Running)
         {
-            try
+            if (FfMpegProcess is not null && !FfMpegProcess.HasExited)
             {
-                var p = Process.GetProcessById(ProcessId);
-                if (p is not null && !p.HasExited) p.Kill(true);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex);
+                FfMpegProcess.Kill(true);
+                lock (Lock)
+                {
+                    CancelFlag = true;
+                }
             }
         }
-
-        Update();
     }
-
-    private void Update()
+    public void FireUpdate()
     {
-        Changer.OnNext(System.Reactive.Unit.Default);
+        Changer.OnNext(default);
     }
+
     private void Failed(string errMsg)
-    {
-        if (!CancelFlag)
-        {
-            lock (Lock)
-            {
-                Task.Status = Tables.TaskStatus.Failed;
-                ProcessId = 0;
-            }
-        }
-
-        Task.Log = errMsg;
-        Update();
-    }
-    private void Complete()
     {
         lock (Lock)
         {
-            Task.Status = Tables.TaskStatus.Completed;
-            Task.Elapsed = StartTime - DateTime.Now;
-            ProcessId = 0;
+            Task.Status = CancelFlag ? Tables.TaskStatus.Stop : Tables.TaskStatus.Failed;
         }
-        Update();
-    }
-    public async Task Excute()
-    {
-        var process = new System.Diagnostics.Process();
-        process.StartInfo.FileName = "ffmpeg";
-        process.StartInfo.WorkingDirectory = "";
-        process.StartInfo.Arguments = Task.Command;
-        process.StartInfo.UseShellExecute = false;
-        process.StartInfo.RedirectStandardOutput = true;
-        process.StartInfo.RedirectStandardError = true;
-        process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
-        process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
-        process.StartInfo.RedirectStandardInput = true;
-        process.StartInfo.StandardInputEncoding = Encoding.UTF8;
-        process.StartInfo.CreateNoWindow = true;
 
-        process.OutputDataReceived += (sender, e) =>
+        Task.Log = errMsg;
+    }
+    private void Complete()
+    {
+        FileInfo input = new(Task.Source);
+        FileInfo output = new(Task.Target);
+
+        lock (Lock)
         {
-            if (!string.IsNullOrEmpty(e.Data))
-            {
-                var log = FfmpegLogParser.ParseLog(e.Data);
-                if (log.Type == LogType.InputMeta)
-                {
-                    var im = FfmpegLogParser.ParseInputMeta(log);
-                    SetInputMeta(im);
-                }
-                else if (log.Type == LogType.Progress)
-                {
-                    var progress = FfmpegLogParser.ParseProgress(log);
-                    SetProgress(progress);
-                }
-                else if (log.Type == LogType.Error)
-                {
-                    Logger.Log("ffmpeg task error, source: " + Task.Source);
-                    Logger.Log(log.Message);
-                }
-                Update();
-            }
-        };
-        process.ErrorDataReceived += (sender, e) =>
-        {
-            if (!string.IsNullOrEmpty(e.Data))
-            {
-                Logger.Log("ffmpeg task error, source: " + Task.Source);
-                Logger.Log(e.Data);
-                Update();
-            }
-        };
+            Task.SourceSize = input.Length;
+            Task.DestSize = output.Length;
+            Task.Status = Tables.TaskStatus.Completed;
+            Task.Elapsed = DateTime.Now - StartTime;
+        }
+    }
+    private async Task Excute(string ffPath)
+    {
+        DisposeProcess();
+        FfMpegProcess = new Process();
+        FfMpegProcess.StartInfo.FileName = ffPath;
+        // FfMpegProcess.StartInfo.WorkingDirectory = "";
+        FfMpegProcess.StartInfo.Arguments = GetExcuteCommand();
+        FfMpegProcess.StartInfo.UseShellExecute = false;
+        FfMpegProcess.StartInfo.RedirectStandardOutput = true;
+        FfMpegProcess.StartInfo.RedirectStandardError = true;
+        FfMpegProcess.StartInfo.StandardOutputEncoding = Encoding.UTF8;
+        FfMpegProcess.StartInfo.StandardErrorEncoding = Encoding.UTF8;
+        FfMpegProcess.StartInfo.RedirectStandardInput = true;
+        FfMpegProcess.StartInfo.StandardInputEncoding = Encoding.UTF8;
+        FfMpegProcess.StartInfo.CreateNoWindow = true;
+#if DEBUG
+        FfMpegProcess.StartInfo.CreateNoWindow = false;
+#endif
+
+        FfMpegProcess.OutputDataReceived += OutputDataReceived;
+        FfMpegProcess.ErrorDataReceived += OutputDataReceived;
 
         try
         {
-            process.Start();
-            ProcessId = process.Id;
-            StartTime = DateTime.Now;
+            FfMpegProcess.Start();
 
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
+            FfMpegProcess.BeginOutputReadLine();
+            FfMpegProcess.BeginErrorReadLine();
 
-            await process.WaitForExitAsync().ConfigureAwait(false);
-            if (process.ExitCode == 0)
+            await FfMpegProcess.WaitForExitAsync().ConfigureAwait(false);
+            if (FfMpegProcess.ExitCode == 0)
             {
                 Complete();
             }
             else
             {
-                Failed($"Process exited with code {process.ExitCode}");
+                Failed($"Process exited with code {FfMpegProcess.ExitCode}");
             }
         }
         catch (Exception ex)
@@ -202,7 +174,54 @@ internal sealed class TaskContext(Tables.FfMpegTask task)
         }
         finally
         {
-            process.Close();
+            DisposeProcess();
+            FireUpdate();
         }
+    }
+    private string GetExcuteCommand()
+    {
+        return FfmpegCommand.FormatCommand(Task.Command, Task.Source, Task.Target);
+    }
+    private void OutputDataReceived(object sender, DataReceivedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(e.Data))
+        {
+            var log = FfmpegLogParser.ParseLog(e.Data);
+            if (log.Type == LogType.InputMeta)
+            {
+                InputMeta = FfmpegLogParser.ParseInputMeta(log);
+            }
+            else if (log.Type == LogType.Progress)
+            {
+                Progress = FfmpegLogParser.ParseProgress(log);
+            }
+            else if (log.Type == LogType.Error)
+            {
+                Logger.Log("ffmpeg task error, source: " + Task.Source);
+                Logger.Log(log.Message);
+            }
+        }
+    }
+
+    private void DisposeProcess()
+    {
+        if (FfMpegProcess is not null)
+        {
+            try
+            {
+                if (!FfMpegProcess.HasExited) FfMpegProcess.Kill(true);
+
+                FfMpegProcess.Dispose();
+                FfMpegProcess = null;
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex);
+            }
+        }
+    }
+    public void Dispose()
+    {
+        DisposeProcess();
     }
 }

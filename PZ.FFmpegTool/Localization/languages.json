@@ -41,6 +41,7 @@
     {
       "namespace": "Pages",
       "fields": [
+        "TaskQueue",
         "PresetManager",
         "FilesScanner",
         "PresetRule",
@@ -67,7 +68,16 @@
         "Duration",
         "Pending",
         "Running",
-        "Failed"
+        "Failed",
+        "Source",
+        "Destination",
+        "MSG_FileNotExists",
+        "Command",
+        "PracticalCommand",
+        "Preset",
+        "Load",
+        "Choose",
+        "MSG_FfmpegNotSetOrNotExists"
       ]
     },
     {
@@ -101,7 +111,10 @@
     {
       "namespace": "Settings",
       "fields": [
-        "Variants"
+        "Variants",
+        "FfmpegPath",
+        "Choose",
+        "MSG_NotFfmpegexe"
       ]
     }
   ]
