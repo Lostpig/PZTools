@@ -20,14 +20,14 @@ internal sealed class TaskQueuePage(TaskQueuePageModel Model) : PZPage
     protected override StyleGroup? BuildStyles() => Shared.Styles.ListStyles();
     private Border BuildOptionsPanel()
     {
-        var content = new DockPanel()
-            .LastChildFill(false)
-            .HorizontalSpacing(8)
-            .Children(
-                IconButton(MIcon.Create, () => LD.CreateTask).Dock(Dock.Left)
-                    .OnClick(_ => Model.Add()),
-                IconButton(MIcon.Stop, () => LD.StartAll, classes: "Danger").Dock(Dock.Right),
-                IconButton(MIcon.Play, () => LD.StopAll, classes: "Success").Dock(Dock.Right)
+        var content = PzDock().HorizontalSpacing(8)
+            .LChildren(
+                IconButton(MIcon.Create, () => LD.CreateTask)
+                    .OnClick(_ => Model.Add())
+            )
+            .RChildren(
+                IconButton(MIcon.Stop, () => LD.StartAll, classes: "Danger"),
+                IconButton(MIcon.Play, () => LD.StopAll, classes: "Success")
             );
 
         return new Border()
@@ -77,8 +77,15 @@ internal sealed class TaskQueuePage(TaskQueuePageModel Model) : PZPage
                 .Content(
                     new CachedList<TaskListItem, TaskContext>(Model.Ctxs)
                         .ItemCreator(() => new TaskListItem(Model))
+                        .ItemFilter(TaskStatusFilter)
                 )
             );
+    }
+    private bool TaskStatusFilter(TaskContext ctx)
+    {
+        if (Model.TabState.Value == TabStripState.All) return true;
+        if (Model.TabState.Value == TabStripState.Completed) return ctx.IsCompleted;
+        return !ctx.IsCompleted;
     }
 
     protected override void OnCreated()
@@ -191,7 +198,7 @@ enum TabStripState
 internal sealed class TaskQueuePageModel(DialogService Dialog, DBService DB, VariantsService Variants, LogService Logger)
 {
     public BehaviorSubject<TabStripState> TabState { get; } = new(TabStripState.All);
-    public ReactiveList<TaskContext> Ctxs { get; } = new();
+    public ReactiveList<TaskContext> Ctxs { get; } = [];
     private bool IsRunning => Ctxs.Any(t => t.IsRunning);
 
     private bool _inited = false;
@@ -205,6 +212,7 @@ internal sealed class TaskQueuePageModel(DialogService Dialog, DBService DB, Var
 
         var ffts = DB.Conn.Table<Tables.FfMpegTask>().ToArray();
         Ctxs.ReplaceAll(ffts.Select(t => new TaskContext(t)));
+        TabState.Subscribe(s => Ctxs.ForceNext(ChangedType.ReplaceAll, 0, Ctxs.Count));
     }
     public void OnSelectTabState(SelectionChangedEventArgs e)
     {
@@ -220,7 +228,7 @@ internal sealed class TaskQueuePageModel(DialogService Dialog, DBService DB, Var
         var ret = await Dialog.ShowDialog(content);
         if (ret.IsSure)
         {
-            ret.Value.Id = Utility.CreateUUID();
+            ret.Value.Id = Utility.CreateGuid();
             ret.Value.UpdateTime = DateTime.Now;
             ret.Value.CreateTime = DateTime.Now;
 

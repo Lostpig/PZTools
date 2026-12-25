@@ -1,8 +1,7 @@
 ﻿using Avalonia;
 using Avalonia.Platform.Storage;
 using Microsoft.Extensions.DependencyInjection;
-using PZ.Tools.Common;
-using PZ.Tools.Services;
+using PZ.RxAvalonia.Shared.Service;
 
 namespace PZ.Tools.Modules.Shared;
 

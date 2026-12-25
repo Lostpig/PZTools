@@ -1,3 +1,117 @@
 ﻿{
-  "namespaces": []
+  "namespaces": [
+    {
+      "namespace": "Base",
+      "fields": {
+        "OK": "确定",
+        "Cancel": "取消",
+        "Open": "打开",
+        "Close": "关闭",
+        "Theme": "主题",
+        "Light": "浅色",
+        "Dark": "深色",
+        "Delete": "删除",
+        "Confirm": "确认",
+        "Alert": "提醒",
+        "Success": "成功",
+        "Warning": "警告",
+        "Error": "错误",
+        "Info": "信息",
+        "Progress": "进度",
+        "Title": "标题",
+        "Result": "结果",
+        "Language": "语言",
+        "MSG_SureToDelete": "确定要删除吗？"
+      }
+    },
+    {
+      "namespace": "Modules",
+      "fields": {
+        "FileScanner": "文件扫描器",
+        "HashCompute": "哈希计算",
+        "ImageResize": "图片缩放",
+        "Settings": "设置"
+      }
+    },
+    {
+      "namespace": "FileScanner",
+      "fields": {
+        "Directory": "目录",
+        "ChooseDirectory": "选择目录",
+        "Scan": "扫描",
+        "Extension": "扩展名",
+        "Count": "数量",
+        "MSG_DirNotChoose": "未选择目录",
+        "MSG_DirNotExists": "目录不存在"
+      }
+    },
+    {
+      "namespace": "HashCompute",
+      "fields": {
+        "Text": "文本",
+        "File": "文件",
+        "ChooseFile": "选择文件",
+        "HashAlgorithm": "哈希算法",
+        "Compute": "计算",
+        "Result": "结果",
+        "MSG_TextEmpty": "文本为空",
+        "MSG_FileNotChoose": "未选择文件",
+        "HashComputing": "哈希计算中...",
+        "MSG_HashTaskCanceled": "哈希任务已取消",
+        "MSG_HashTaskComplete": "哈希任务已完成"
+      }
+    },
+    {
+      "namespace": "ImageResize",
+      "fields": {
+        "File": "文件",
+        "ChooseFile": "选择文件",
+        "Output": "输出",
+        "ChooseOutput": "选择输出",
+        "Directory": "目录",
+        "ChooseDirectory": "选择目录",
+        "Format": "格式",
+        "Quality": "质量",
+        "MaxSize": "最大尺寸",
+        "LossLess": "无损",
+        "AddTask": "添加任务",
+        "StartAll": "开始所有",
+        "StopAll": "停止所有",
+        "AddTime": "添加时间",
+        "Source": "源",
+        "Destination": "目标",
+        "State": "状态",
+        "Duration": "持续时间",
+        "Action": "操作",
+        "Detail": "详情",
+        "TaskDetail": "任务详情",
+        "Mode": "模式",
+        "Options": "选项",
+        "Progress": "进度",
+        "ErrorMessage": "错误信息",
+        "Waiting": "等待中",
+        "Stop": "停止",
+        "Running": "运行中",
+        "Complete": "完成",
+        "Error": "错误",
+        "SingleFile": "单个文件",
+        "MSG_FileNotChoose": "未选择文件",
+        "MSG_OutputNotChoose": "未选择输出",
+        "MSG_DirNotChoose": "未选择目录",
+        "MSG_FileNotExists": "文件不存在",
+        "MSG_FileAlreadyExists": "文件已存在",
+        "MSG_DirNotExists": "目录不存在",
+        "MSG_NoImagesFound": "未找到图片"
+      }
+    },
+    {
+      "namespace": "Settings",
+      "fields": {
+        "Setting": "设置",
+        "Language": "语言",
+        "Theme": "主题",
+        "Variants": "变量"
+      }
+    }
+  ]
 }

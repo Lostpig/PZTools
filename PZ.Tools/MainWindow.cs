@@ -1,8 +1,6 @@
-﻿using Avalonia.Styling;
-using Avalonia.Threading;
-using Material.Icons.Avalonia;
+﻿using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
-using PZ.Tools.Extensions;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
 using PZ.Tools.Services;
 using System.Diagnostics;
@@ -16,7 +14,7 @@ internal class MainWindow : UrsaWindow
     private readonly VariantsService variants;
     private readonly BroadcastService broadcast;
 
-    public MainWindow(IServiceProvider provider) : base()
+    public MainWindow(VariantsService varsService, BroadcastService bsService) : base()
     {
         // var icon = AssetLoader.Open(new Uri($"avares://PZRecorder.Desktop/pz-recorder-icon.ico"));
         // Icon = new WindowIcon(icon);
@@ -25,10 +23,8 @@ internal class MainWindow : UrsaWindow
         MinHeight = 720;
         MinWidth = 720;
 
-        variants = provider.GetRequiredService<VariantsService>();
-        broadcast = provider.GetRequiredService<BroadcastService>();
-        var notification = provider.GetRequiredService<NotificationService>();
-        notification.Initialize(this);
+        variants = varsService;
+        broadcast = bsService;
 
         Activated += OnActivated;
         Observable

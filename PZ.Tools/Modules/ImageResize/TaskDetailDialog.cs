@@ -1,6 +1,6 @@
-﻿using PZ.Tools.Extensions;
-using PZ.Tools.Modules.Shared;
+﻿using PZ.RxAvalonia.Shared.Dialog;
 using Ursa.Common;
+using LD = PZ.Localization.ImageResize;
 
 namespace PZ.Tools.Modules.ImageResize;
 
@@ -68,14 +68,14 @@ internal sealed class TaskDetailDialog : DialogContentBase<ResizeTask>
 
     public override DialogButton[] Buttons()
     {
-        return [DialogButton.Tertiary(LD.Close, Uc.DialogResult.Cancel)];
+        return [DialogButton.Tertiary(LL.Base.Close, Uc.DialogResult.Cancel)];
     }
     public override bool Check(Uc.DialogResult buttonValue)
     {
         return true;
     }
-    public override PzDialogResult<ResizeTask> GetResult(Uc.DialogResult buttonValue)
+    public override DialogReturn<ResizeTask> GetReturn(Uc.DialogResult buttonValue)
     {
-        return new PzDialogResult<ResizeTask>(Model, buttonValue);
+        return new DialogReturn<ResizeTask>(Model, buttonValue);
     }
 }

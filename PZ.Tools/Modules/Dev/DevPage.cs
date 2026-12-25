@@ -1,10 +1,12 @@
-﻿using PZ.Tools.Extensions;
+﻿using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
+using PZ.Tools.Services;
 using System.Diagnostics;
+using System.Reactive.Subjects;
 
 namespace PZ.Tools.Modules.Dev;
 
-internal sealed class DevPage(PageRouter router) : PZPage()
+internal sealed class DevPage : PZPage
 {
     private Grid BuildGridRow(string text)
     {
@@ -42,11 +44,28 @@ internal sealed class DevPage(PageRouter router) : PZPage()
                     children: Routes.Pages
                         .Select(p => PzButton("Goto " + p.PageName).OnClick(_ => GotoPage(p.Key)))
                         .ToArray()
+                ),
+                HStackPanel().Spacing(8).Children(
+                    PzText("Enable Debug"),
+                    new CheckBox().IsCheckedEx(EnableDebug)
                 )
             );
     }
 
-    private readonly PageRouter _router = router;
+    private readonly PageRouter _router ;
+    private readonly DialogService _dialog ;
+    private BehaviorSubject<bool> EnableDebug { get; }
+
+    public DevPage(PageRouter router, DialogService dialog, VariantsService variants)
+    {
+        _router = router;
+        _dialog = dialog;
+
+        if (!variants.GetVariant("EnableDebug", out bool enableDebug)) enableDebug = false;
+        EnableDebug = new(enableDebug);
+
+        EnableDebug.Subscribe(e => variants.SetVariant("EnableDebug", e));
+    }
 
     private void FireTest()
     {
@@ -67,8 +86,7 @@ internal sealed class DevPage(PageRouter router) : PZPage()
     private async void ShowProgress()
     {
         var progressDialog = new ProgressDialog("Test Progress");
-
-        _ = PzDialogManager.ShowDialog(progressDialog);
+        _ = _dialog.ShowDialog(progressDialog);
 
         await Task.Delay(1000);
         progressDialog.Percent.OnNext(33);

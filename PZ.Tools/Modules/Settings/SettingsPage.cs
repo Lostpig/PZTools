@@ -1,7 +1,8 @@
 ﻿using Avalonia.Styling;
-using PZ.Tools.Extensions;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
 using PZ.Tools.Services;
+using LD = PZ.Localization.Settings;
 
 namespace PZ.Tools.Modules.Settings;
 
@@ -50,13 +51,13 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
                 )
             );
     }
-    private static Border BuildVariantsPanel()
+    private Border BuildVariantsPanel()
     {
         return new Border()
             .Padding(16)
             .Child(
                 HStackPanel().Children(
-                    PzButton(() => LD.Variants, "H4").OnClick(_ => SettingsPageModel.ShowVariants())
+                    PzButton(() => LD.Variants, "H4").OnClick(_ => Model.ShowVariants())
                 )
             );
     }
@@ -72,7 +73,7 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
 
 }
 
-internal sealed class SettingsPageModel(TranslateService Translate, VariantsService Variants) : PZPageModel
+internal sealed class SettingsPageModel(TranslateService Translate, VariantsService Variants, DialogService Dialog) : PZPageModel
 {
     public LanguageItem? CurrentLanguge { get; private set; }
     public string CurrentTheme { get; private set; } = "default";
@@ -120,8 +121,9 @@ internal sealed class SettingsPageModel(TranslateService Translate, VariantsServ
             Variants.SetVariant(VariantFields.Theme, value);
         }
     }
-    public static async void ShowVariants()
+    public async void ShowVariants()
     {
-        await PzDialogManager.ShowDialog(new VariantsDialog());
+        var variants = Variants.GetAll() ?? [];
+        await Dialog.ShowDialog(new VariantsDialog(variants));
     }
 }

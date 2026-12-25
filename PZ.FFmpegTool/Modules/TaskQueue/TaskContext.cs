@@ -12,7 +12,7 @@ internal sealed class TaskContext : IDisposable
 {
     private readonly LogService Logger;
     public Tables.FfMpegTask Task { get; }
-    public long Size => IsCompleted ? Task.DestSize : Progress?.Size ?? 0;
+    public long Size => IsCompleted ? Task.OutputSize : Progress?.Size ?? 0;
     public string SizeText => Size > 0 ? $"{Size / 1024.0 / 1024.0:f1} MB" : "0 MB";
     public double ExpectSize => ProgressPercent > 0 ? Size / ProgressPercent : 0;
     public string ExpectSizeText => ExpectSize > 0 ? $"{ExpectSize / 1024.0 / 1024.0:f1} MB" : "0 MB";
@@ -118,13 +118,13 @@ internal sealed class TaskContext : IDisposable
     }
     private void Complete()
     {
-        FileInfo input = new(Task.Source);
-        FileInfo output = new(Task.Target);
+        FileInfo input = new(Task.Input);
+        FileInfo output = new(Task.Output);
 
         lock (Lock)
         {
-            Task.SourceSize = input.Length;
-            Task.DestSize = output.Length;
+            Task.InputSize = input.Length;
+            Task.OutputSize = output.Length;
             Task.Status = Tables.TaskStatus.Completed;
             Task.Elapsed = DateTime.Now - StartTime;
         }
@@ -180,7 +180,7 @@ internal sealed class TaskContext : IDisposable
     }
     private string GetExcuteCommand()
     {
-        return FfmpegCommand.FormatCommand(Task.Command, Task.Source, Task.Target);
+        return FfmpegCommand.FormatCommand(Task.Command, Task.Input, Task.Output);
     }
     private void OutputDataReceived(object sender, DataReceivedEventArgs e)
     {
@@ -197,7 +197,7 @@ internal sealed class TaskContext : IDisposable
             }
             else if (log.Type == LogType.Error)
             {
-                Logger.Log("ffmpeg task error, source: " + Task.Source);
+                Logger.Log("ffmpeg task error, source: " + Task.Input);
                 Logger.Log(log.Message);
             }
         }

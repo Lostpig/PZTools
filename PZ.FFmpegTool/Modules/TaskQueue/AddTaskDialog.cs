@@ -7,6 +7,7 @@ using PZ.RxAvalonia.Extensions;
 using PZ.RxAvalonia.Shared;
 using PZ.RxAvalonia.Shared.Dialog;
 using PZ.RxAvalonia.Shared.Extension;
+using System.Text.Json;
 using Ursa.Common;
 using LD = PZ.Localization.TaskQueue;
 
@@ -49,39 +50,39 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
                 new Uc.Form() { LabelPosition = Position.Left, LabelWidth = GridLength.Star }
                 .Align(Aligns.HStretch)
                 .Items(
-                    new DockPanel().FormLabel(() => LD.Source).FormRequired(true)
+                    new DockPanel().FormLabel(() => LD.Input).FormRequired(true)
                         .HorizontalSpacing(8)
                         .Children(
                             PzButton(() => LD.Choose)
                                 .Align(Aligns.Top)
                                 .Dock(Dock.Right)
-                                .OnClick(_ => ChooseSource()),
-                            PzTextBox(() => Data.Source)
+                                .OnClick(_ => ChooseInput()),
+                            PzTextBox(() => Data.Input)
                                 .Dock(Dock.Left)
                                 .IsReadOnly(true)
                                 .Validation(DataValidations.Required())
                                 .Validation(new FileExistsValidtion())
                         ),
-                    new DockPanel().FormLabel(() => LD.Destination).FormRequired(true)
+                    new DockPanel().FormLabel(() => LD.Output).FormRequired(true)
                         .HorizontalSpacing(8)
                         .Children(
                             PzButton(() => LD.Choose)
                                 .Align(Aligns.Top)
                                 .Dock(Dock.Right)
-                                .OnClick(_ => ChooseDestination()),
-                            PzTextBox(() => Data.Target)
+                                .OnClick(_ => ChooseOutput()),
+                            PzTextBox(() => Data.Output)
                                 .Dock(Dock.Left)
                                 .IsReadOnly(true)
                                 .Validation(DataValidations.Required())
                         ),
-                    HStackPanel().FormLabel(() => LD.Preset)
+                    HStackPanel().FormLabel(() => LD.Config)
                         .Spacing(8)
                         .Children(
                             new ComboBox()
                                 .Width(200)
                                 .Align(Aligns.HStretch)
                                 .ItemsSource(Presets)
-                                .ItemTemplate<Tables.Preset, ComboBox>(d => PzText(d?.Label ?? ""))
+                                .ItemTemplate<Tables.Preset, ComboBox>(d => PzText(d?.Name ?? ""))
                                 .SelectedValue(() => SelectedPreset)
                                 .OnSelectionChanged(e => SelectedPreset = e.ValueObj<Tables.Preset>()),
                             PzButton(() => LD.Load)
@@ -105,7 +106,7 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
     {
         if (SelectedPreset is not null)
         {
-            Data.Command = SelectedPreset.Command;
+            Data.Command = SelectedPreset.LoadCommand();
             UpdateState();
         }
     }
@@ -116,31 +117,31 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
     }
     private void UpdatePracticalCommand()
     {
-        PracticalCommand = FfmpegCommand.FormatCommand(Data.Command, Data.Source, Data.Target);
+        PracticalCommand = FfmpegCommand.FormatCommand(Data.Command, Data.Input, Data.Output);
         UpdateState();
     }
-    private async void ChooseSource()
+    private async void ChooseInput()
     {
         var mw = ApplicationContext.Current.GetInstance<MainWindow>();
         var result = await mw.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()
         {
-            Title = LD.Source,
+            Title = LD.Input,
             FileTypeFilter = [new($"video files") { Patterns = Utility.VideoExts }],
             AllowMultiple = false,
         });
 
         if (result.Count >= 1)
         {
-            Data.Source = result[0].Path.LocalPath;
+            Data.Input = result[0].Path.LocalPath;
             UpdatePracticalCommand();
         }
     }
-    private async void ChooseDestination()
+    private async void ChooseOutput()
     {
         string outputName = "output.mp4";
-        if (!string.IsNullOrWhiteSpace(Data.Source))
+        if (!string.IsNullOrWhiteSpace(Data.Input))
         {
-            var f = Path.GetFileNameWithoutExtension(Data.Source);
+            var f = Path.GetFileNameWithoutExtension(Data.Input);
             if (!string.IsNullOrWhiteSpace(f))
             {
                 outputName = f + "_output.mp4";
@@ -150,14 +151,14 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
         var mw = ApplicationContext.Current.GetInstance<MainWindow>();
         var result = await mw.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = LD.Destination,
+            Title = LD.Output,
             SuggestedFileName = outputName,
             DefaultExtension = ".mp4",
         });
 
         if (result is not null)
         {
-            Data.Target = result.Path.LocalPath;
+            Data.Output = result.Path.LocalPath;
             UpdatePracticalCommand();
         }
     }

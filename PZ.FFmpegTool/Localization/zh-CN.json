@@ -30,11 +30,43 @@
     {
       "namespace": "Pages",
       "fields": {
+        "TaskQueue": "任务队列",
         "PresetManager": "预设管理",
         "FilesScanner": "文件扫描",
-        "PresetRule": "预设规则",
+        "ConfigRule": "配置规则",
         "OutputRule": "输出规则",
         "Settings": "设置"
+      }
+    },
+    {
+      "namespace": "TaskQueue",
+      "fields": {
+        "CreateTask": "创建任务",
+        "Start": "开始",
+        "Stop": "停止",
+        "StartAll": "全部开始",
+        "StopAll": "全部停止",
+        "All": "全部",
+        "Completed": "已完成",
+        "UnCompleted": "未完成",
+        "FileName": "文件名",
+        "Status": "状态",
+        "Progress": "进度",
+        "Speed": "速度",
+        "Size": "大小",
+        "Duration": "时长",
+        "Pending": "等待中",
+        "Running": "执行中",
+        "Failed": "失败",
+        "Input": "输入",
+        "Output": "输出",
+        "MSG_FileNotExists": "文件不存在",
+        "Command": "命令行",
+        "PracticalCommand": "实际命令行",
+        "Config": "配置",
+        "Load": "读取",
+        "Choose": "选择",
+        "MSG_FfmpegNotSetOrNotExists": "找不到Ffmpeg，未配置或文件不存在！"
       }
     },
     {
@@ -42,12 +74,30 @@
       "fields": {
         "Preset": "预设",
         "Add": "添加",
-        "Count": "数量",
-        "Label": "标签",
+        "Edit": "编辑",
+        "Create": "新建",
+        "Delete": "删除",
+        "Name": "名称",
+        "Label": "标识",
         "Remark": "备注",
-        "Command": "命令",
+        "Command": "命令行",
+        "CommandPreview": "命令行预览",
         "UpdateTime": "更新时间",
-        "MSG_PresetCannotDelete": "该预设已被规则配置使用，无法删除!"
+        "Order": "排序",
+        "Export": "导出",
+        "Import": "导入",
+        "MSG_ImportSuccess": "导入成功！",
+        "MSG_ExportSuccess": "导出成功！",
+        "MSG_PresetCannotDelete": "该预设已被配置规则使用，无法删除！",
+        "NewPreset": "新建预设",
+        "Parameter": "参数",
+        "Banner": "横幅",
+        "Overwrite": "覆写",
+        "Decoder": "解码",
+        "Input": "输入",
+        "VideoCoder": "视频编码",
+        "AudioCoder": "音频编码",
+        "Output": "输出"
       }
     },
     {
@@ -68,7 +118,10 @@
     {
       "namespace": "Settings",
       "fields": {
-        "Variants": "变量"
+        "Variants": "变量",
+        "FfmpegPath": "Ffmpeg路径",
+        "Choose": "选择",
+        "MSG_NotFfmpegexe": "文件名不匹配，请确认文件为ffmpeg.exe"
       }
     }
   ]

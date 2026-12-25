@@ -59,6 +59,7 @@ internal sealed class Program
         services.AddSingleton<Modules.PresetManager.PresetManagerPageModel>();
         services.AddSingleton<Modules.FilesScanner.FilesScannerPageModel>();
         services.AddSingleton<Modules.TaskQueue.TaskQueuePageModel>();
+        services.AddSingleton<Modules.PresetManager.PresetManagerPageModel>();
 
         var sp = services.BuildServiceProvider();
         PageLocator pageLocator = new(sp);

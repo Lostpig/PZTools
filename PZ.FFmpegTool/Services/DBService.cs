@@ -1,11 +1,12 @@
 ﻿using PZ.FFmpegTool.Tables;
+using PZ.RxAvalonia.Shared.Service;
 using SQLite;
 
 namespace PZ.FFmpegTool.Services;
 
 internal sealed class DBService : IDisposable
 {
-    const int DBVersion = 1;
+    public const int DBVersion = 2;
     const string DBVersionKey = "db_version";
     private readonly string _dbPath;
     public SQLiteConnection Conn { get; init; }

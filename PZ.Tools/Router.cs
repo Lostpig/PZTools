@@ -1,62 +1,21 @@
 ﻿using Avalonia.Controls.Templates;
 using Microsoft.Extensions.DependencyInjection;
 using PZ.Tools.Modules.Shared;
-using System.Reactive.Subjects;
 
 namespace PZ.Tools;
 
 internal class Routes
 {
     static public readonly NavItem[] Pages = [
-        new("HashCompute", () => LD.HashCompute, MIcon.HashtagBox, typeof(Modules.HashCompute.HashComputePage)),
-        new("ImageResize", () => LD.ImageResize, MIcon.ImageAlbum, typeof(Modules.ImageResize.ImageResizePage)),
-        new("FilesScanner", () => LD.FilesScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
+        new("HashCompute", () => LL.Modules.HashCompute, MIcon.HashtagBox, typeof(Modules.HashCompute.HashComputePage)),
+        new("ImageResize", () => LL.Modules.ImageResize, MIcon.ImageAlbum, typeof(Modules.ImageResize.ImageResizePage)),
+        new("FilesScanner", () => LL.Modules.FileScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
         NavItem.Separator,
-        new("Setting", () => LD.Setting, MIcon.Settings, typeof(Modules.Settings.SettingsPage)),
+        new("Setting", () => LL.Modules.Settings, MIcon.Settings, typeof(Modules.Settings.SettingsPage)),
 #if DEBUG
         new("Dev", () => "Dev", MIcon.DeveloperBoard, typeof(Modules.Dev.DevPage)),
 #endif
     ];
-}
-
-internal class NavItem(string key, Func<string> pageNameGetter, MIcon icon, Type pageType)
-{
-    public bool IsSeparator { get; init; } = key == "Separator";
-    public string Key { get; init; } = key;
-    private readonly Func<string> _getter = pageNameGetter;
-    public MIcon Icon { get; init; } = icon;
-    public Type PageType { get; init; } = pageType;
-    public string PageName => _getter();
-    public BehaviorSubject<string> Status { get; init; } = new("");
-
-    public static NavItem Separator = new("Separator", () => "", MIcon.Block, typeof(NotFoundPage));
-}
-
-internal class PageRouter
-{
-    public readonly BehaviorSubject<NavItem> CurrentPage;
-
-    public PageRouter()
-    {
-        CurrentPage = new(Routes.Pages[0]);
-    }
-
-    public static NavItem? GetNavItem(string pageName)
-    {
-        return Routes.Pages.FirstOrDefault(p => p.Key == pageName);
-    }
-    public void RouteTo(NavItem record)
-    {
-        CurrentPage.OnNext(record);
-    }
-    public void RouteTo(string pageName)
-    {
-        var p = GetNavItem(pageName);
-        if (p != null)
-        {
-            RouteTo(p);
-        }
-    }
 }
 
 internal class PageLocator : IDataTemplate

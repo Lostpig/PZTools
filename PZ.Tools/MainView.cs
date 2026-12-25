@@ -1,12 +1,11 @@
 ﻿using Avalonia.Styling;
 using Material.Icons.Avalonia;
 using Microsoft.Extensions.DependencyInjection;
-using PZ.Tools.Common;
-using PZ.Tools.Extensions;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
 using PZ.Tools.Services;
-using System.Reflection;
 using System.Reactive.Linq;
+using System.Reflection;
 using Ursa.Controls;
 
 namespace PZ.Tools;
@@ -54,7 +53,7 @@ internal class MainView : PZComponent
         Initialize();
     }
 
-    private void OnBroadCast(BroadcastEvent e)
+    private void OnBroadCast(string e)
     {
         if (e == BroadcastEvent.LanguageChanged) UpdateState();
     }

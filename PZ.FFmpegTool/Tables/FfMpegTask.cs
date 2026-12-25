@@ -15,12 +15,12 @@ internal sealed class FfMpegTask
 {
     [PrimaryKey]
     [Column("id")]
-    public string Id { get; set; } = string.Empty;
-    [Column("source")]
-    public string Source { get; set; } = string.Empty;
-    [Column("target")]
-    public string Target { get; set; } = string.Empty;
-    [Column("command")]
+    public Guid Id { get; set; } = Guid.Empty;
+    [Column("input"), MaxLength(300)]
+    public string Input { get; set; } = string.Empty;
+    [Column("output"), MaxLength(300)]
+    public string Output { get; set; } = string.Empty;
+    [Column("command"), MaxLength(1000)]
     public string Command { get; set; } = string.Empty;
     [Column("create_time")]
     public DateTime CreateTime { get; set; }
@@ -33,13 +33,13 @@ internal sealed class FfMpegTask
     public string Log { get; set; } = string.Empty;
     [Column("elapsed")]
     public TimeSpan Elapsed { get; set; } = TimeSpan.Zero;
-    [Column("source_size")]
-    public long SourceSize { get; set; } = 0L;
-    [Column("dest_size")]
-    public long DestSize { get; set; } = 0L;
+    [Column("input_size")]
+    public long InputSize { get; set; } = 0L;
+    [Column("output_size")]
+    public long OutputSize { get; set; } = 0L;
 
     [Ignore]
-    public string FileName => Path.GetFileName(Source);
+    public string FileName => Path.GetFileName(Input);
     [Ignore]
     public string StatusName => Status switch
     {

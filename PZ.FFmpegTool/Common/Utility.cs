@@ -1,4 +1,7 @@
-﻿namespace PZ.FFmpegTool.Common;
+﻿using System.Security.Cryptography;
+using System.Text;
+
+namespace PZ.FFmpegTool.Common;
 
 internal static class Utility
 {
@@ -10,9 +13,17 @@ internal static class Utility
             list[index] = dest;
         }
     }
-    public static string CreateUUID()
+    public static Guid CreateGuid()
     {
-        return Guid.NewGuid().ToString("N");
+        return Guid.CreateVersion7();
+    }
+    public static string ToSha256(string text)
+    {
+        Span<byte> bytes = Encoding.UTF8.GetBytes(text);
+        Span<byte> result = stackalloc byte[SHA256.HashSizeInBytes];
+        SHA256.HashData(bytes, result);
+
+        return Convert.ToHexString(result);
     }
 
     public static readonly string[] VideoExts = [

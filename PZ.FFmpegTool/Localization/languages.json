@@ -44,7 +44,7 @@
         "TaskQueue",
         "PresetManager",
         "FilesScanner",
-        "PresetRule",
+        "ConfigRule",
         "OutputRule",
         "Settings"
       ]
@@ -69,12 +69,12 @@
         "Pending",
         "Running",
         "Failed",
-        "Source",
-        "Destination",
+        "Input",
+        "Output",
         "MSG_FileNotExists",
         "Command",
         "PracticalCommand",
-        "Preset",
+        "Config",
         "Load",
         "Choose",
         "MSG_FfmpegNotSetOrNotExists"
@@ -85,12 +85,30 @@
       "fields": [
         "Preset",
         "Add",
-        "Count",
+        "Edit",
+        "Create",
+        "Delete",
+        "Name",
         "Label",
         "Remark",
         "Command",
+        "CommandPreview",
         "UpdateTime",
-        "MSG_PresetCannotDelete"
+        "Order",
+        "Export",
+        "Import",
+        "MSG_ImportSuccess",
+        "MSG_ExportSuccess",
+        "MSG_PresetCannotDelete",
+        "NewPreset",
+        "Parameter",
+        "Banner",
+        "Overwrite",
+        "Decoder",
+        "Input",
+        "VideoCoder",
+        "AudioCoder",
+        "Output"
       ]
     },
     {

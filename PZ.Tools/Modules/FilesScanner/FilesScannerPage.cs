@@ -2,11 +2,10 @@
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using PZ.RxAvalonia.Reactive;
-using PZ.Tools.Extensions;
-using PZ.Tools.Modules.HashCompute;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
-using PZ.Tools.Services;
 using System.Reactive.Subjects;
+using LD = PZ.Localization.FileScanner;
 
 namespace PZ.Tools.Modules.FilesScanner;
 

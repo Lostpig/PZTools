@@ -29,19 +29,17 @@ internal class VariantsService
 
         if (dict == null) return;
 
-        _cache[VariantFields.Language] = dict.GetValueOrDefault(VariantFields.Language, "");
-        _cache[VariantFields.Theme] = dict.GetValueOrDefault(VariantFields.Theme, "");
+        _cache.Clear();
+        foreach (var kvp in dict)
+        {
+            _cache[kvp.Key] = kvp.Value;
+        }
     }
     private void SaveToFile()
     {
         var root = System.AppDomain.CurrentDomain.BaseDirectory;
         var file = Path.Combine(root, "pztools.variants.json");
-        var dict = new Dictionary<string, string>()
-        {
-            { VariantFields.Language, _cache.GetValueOrDefault(VariantFields.Language, "") },
-            { VariantFields.Theme, _cache.GetValueOrDefault(VariantFields.Theme, "") }
-        };
-        var json = System.Text.Json.JsonSerializer.Serialize(dict, new System.Text.Json.JsonSerializerOptions() { WriteIndented = true });
+        var json = System.Text.Json.JsonSerializer.Serialize(_cache, new System.Text.Json.JsonSerializerOptions() { WriteIndented = true });
         File.WriteAllText(file, json, Encoding.UTF8);
     }
 
@@ -63,5 +61,48 @@ internal class VariantsService
     public IEnumerable<KeyValuePair<string, string>> GetAll()
     {
         return _cache;
+    }
+
+    public void SetVariant<T>(string key, T value)
+    {
+        if (value == null) return;
+
+        Type t = typeof(T);
+        if (t.IsEnum)   
+        {
+            SetVariant(key, Convert.ToInt32(value).ToString());
+        }
+        else
+        {
+            SetVariant(key, value.ToString() ?? "");
+        }
+    }
+    public bool GetVariant<T>(string key, out T value)
+    {
+        Type t = typeof(T);
+        if (t.IsEnum)
+        {
+            string strVal = GetVariant(key);
+            if (int.TryParse(strVal, out int intVal))
+            {
+                value = (T)Enum.ToObject(t, intVal);
+                return true;
+            }
+        }
+        else
+        {
+            string strVal = GetVariant(key);
+            try
+            {
+                value = (T)Convert.ChangeType(strVal, t);
+                return true;
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+        value = default!;
+        return false;
     }
 }

@@ -1,12 +1,10 @@
 ﻿using Avalonia.Styling;
 using Microsoft.Extensions.DependencyInjection;
-using PZ.Tools.Extensions;
-using PZ.Tools.Modules.Shared;
+using PZ.RxAvalonia.Shared.Dialog;
 using PZ.Tools.Services;
-using Ursa.Controls;
+using LD = PZ.Localization.Settings;
 
 namespace PZ.Tools.Modules.Settings;
-
 
 internal class VariantsDialog : DialogContentBase<int>
 {
@@ -34,7 +32,7 @@ internal class VariantsDialog : DialogContentBase<int>
     }
     private static Grid VariantItemTemplate(KeyValuePair<string, string> item)
     {
-        return PzGrid(cols: "150, *")
+        return PzGrid(cols: "280, *")
             .Classes("ListRow")
             .Children(
                 PzText(item.Key).Col(0),
@@ -43,23 +41,23 @@ internal class VariantsDialog : DialogContentBase<int>
     }
 
     private readonly IEnumerable<KeyValuePair<string, string>> Variants;
-    public VariantsDialog() : base()
+    public VariantsDialog(IEnumerable<KeyValuePair<string, string>> variants) : base()
     {
-        Width = 480;
+        Width = 600;
         Height = 480;
         Title = LD.Variants;
-        Variants = Provider.GetRequiredService<VariantsService>().GetAll() ?? [];
+        Variants = variants;
     }
 
-    public override PzDialogResult<int> GetResult(DialogResult buttonValue)
+    public override DialogReturn<int> GetReturn(Uc.DialogResult buttonValue)
     {
-        return new PzDialogResult<int>(0, buttonValue);
+        return new DialogReturn<int>(0, buttonValue);
     }
-    public override bool Check(DialogResult buttonValue) => true;
-    public override Shared.DialogButton[] Buttons()
+    public override bool Check(Uc.DialogResult buttonValue) => true;
+    public override DialogButton[] Buttons()
     {
         return [
-            new Shared.DialogButton(LD.Close, DialogResult.None)
+            new DialogButton(LL.Base.Close, Uc.DialogResult.None)
         ];
     }
 }

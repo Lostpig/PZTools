@@ -24,7 +24,7 @@ internal class PageLocator : IDataTemplate
 {
     private readonly Dictionary<Type, PZPage> _views = [];
     private PZPage? _current;
-    private IServiceProvider _serviceProvider;
+    private readonly IServiceProvider _serviceProvider;
 
     public PageLocator(IServiceProvider serviceProvider)
     {

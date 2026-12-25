@@ -2,12 +2,15 @@
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
+using Microsoft.Extensions.DependencyInjection;
 using PZ.RxAvalonia.Reactive;
-using PZ.Tools.Extensions;
+using PZ.RxAvalonia.Shared.Components;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
 using PZ.Tools.Services;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using LD = PZ.Localization.ImageResize;
 
 namespace PZ.Tools.Modules.ImageResize;
 
@@ -98,7 +101,7 @@ internal sealed class ImageResizePage(ImageResizePageModel Model) : PZPage
             .Child(content);
     }
 
-    private readonly string ListCols = "200, 1*, 120, 120, 200";
+    public static string ListCols { get; } = "200, 1*, 120, 120, 200";
     private DockPanel BuildTaskListPanel()
     {
         return new DockPanel()
@@ -116,53 +119,9 @@ internal sealed class ImageResizePage(ImageResizePageModel Model) : PZPage
                 new ScrollViewer()
                 .Dock(Dock.Bottom)
                 .Content(
-                    new ItemsControl()
-                    .ItemsPanel(VStackPanel(Aligns.HStretch).Spacing(5))
-                    .ItemsSourceEx(Model.Tasks)
-                    .ItemTemplate<ResizeTask, ItemsControl>(ListItemTemplate)
+                    new CachedList<TaskListItem, ResizeTask>(Model.Tasks)
+                        .ItemCreator(() => new TaskListItem(Model))
                 )
-            );
-    }
-    private Grid ListItemTemplate(ResizeTask item)
-    {
-        var stateClass = item.State switch
-        {
-            ResizeTaskState.Wait => "Tertiary",
-            ResizeTaskState.Ready => "Secondary",
-            ResizeTaskState.Running => "Warning",
-            ResizeTaskState.Complete => "Success",
-            ResizeTaskState.Error => "Danger",
-            _ => ""
-        };
-        var stateText = ResizeTask.StateText(item.State);
-
-        return PzGrid(cols: ListCols)
-            .Classes("ListRow")
-            .Children(
-                PzText(item.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")).Col(0),
-                VStackPanel(Aligns.VCenter).Col(1)
-                    .Children(
-                        PzText(item.Source),
-                        PzText(item.Dest)
-                    ),
-                VStackPanel(Aligns.VCenter).Col(2)
-                    .Children(
-                        PzText(stateText).Classes(stateClass),
-                        PzText($"{item.ResizedCount} / {item.FilesCount}")
-                    ),
-                PzText($"{item.Duration():hh\\:mm\\:ss}").Col(3),
-                HStackPanel(Aligns.HCenter).Col(4).Spacing(10).Children(
-                        IconButton(MIcon.Play, classes: "Success")
-                            .IsVisible(item.State == ResizeTaskState.Wait)
-                            .OnClick(_ => Model.Start(item)),
-                        IconButton(MIcon.Stop, classes: "Danger")
-                            .IsVisible(item.State == ResizeTaskState.Ready || item.State == ResizeTaskState.Running)
-                            .OnClick(_ => Model.Stop(item)),
-                        IconButton(MIcon.Details).OnClick(_ => ViewTask(item)),
-                        IconButton(MIcon.Delete, classes: "Danger")
-                            .IsEnabled(item.State != ResizeTaskState.Ready && item.State != ResizeTaskState.Running)
-                            .OnClick(_ => Model.DeleteTask(item))
-                    )
             );
     }
     protected override Control Build()
@@ -177,10 +136,95 @@ internal sealed class ImageResizePage(ImageResizePageModel Model) : PZPage
                 BuildTaskListPanel()
             );
     }
-    public static void ViewTask(ResizeTask task)
+}
+
+internal class TaskListItem(ImageResizePageModel model) : PZComponent, IListItemComponent<ResizeTask>
+{
+    private ImageResizePageModel Model { get; init; } = model;
+    private ResizeTask? Item { get; set; }
+    private IDisposable? ChangedDisposeble { get; set; }
+
+    public void UpdateItem(ResizeTask item)
     {
-        var content = new TaskDetailDialog(task);
-        _ = PzDialogManager.ShowDialog(content);
+        ChangedDisposeble?.Dispose();
+
+        Item = item;
+        ChangedDisposeble = Item.Changed.Subscribe(_ => UpdateState());
+        UpdateState();
+    }
+    public void Collapsed()
+    {
+        ChangedDisposeble?.Dispose();
+        Item = null;
+    }
+
+    protected override Control Build()
+    {
+        return PzGrid(cols: ImageResizePage.ListCols)
+            .Classes("ListRow")
+            .Children(
+                PzText(() => Item?.CreateTime.ToString("yyyy-MM-dd HH:mm:ss") ?? "").Col(0),
+                VStackPanel(Aligns.VCenter).Col(1)
+                    .Children(
+                        PzText(() => Item?.Source ?? ""),
+                        PzText(() => Item?.Dest ?? "")
+                    ),
+                VStackPanel(Aligns.VCenter).Col(2)
+                    .Children(
+                        PzText(() => Item?.StateName ?? "").ClassEx(() => Item?.State switch
+                        {
+                            ResizeTaskState.Stop => "Tertiary",
+                            ResizeTaskState.Waiting => "Secondary",
+                            ResizeTaskState.Running => "Warning",
+                            ResizeTaskState.Complete => "Success",
+                            ResizeTaskState.Error => "Danger",
+                            _ => ""
+                        }),
+                        PzText(() => $"{Item?.ResizedCount ?? 0} / {Item?.FilesCount ?? 0}")
+                    ),
+                PzText(() => $"{Item?.Duration() ?? TimeSpan.Zero:hh\\:mm\\:ss}").Col(3),
+                HStackPanel(Aligns.HCenter).Col(4).Spacing(10).Children(
+                        IconButton(MIcon.Play, classes: "Success")
+                            .IsVisible(() => Item?.State == ResizeTaskState.Stop)
+                            .OnClick(_ => Start()),
+                        IconButton(MIcon.Stop, classes: "Danger")
+                            .IsVisible(() => Item?.State == ResizeTaskState.Waiting || Item?.State == ResizeTaskState.Running)
+                            .OnClick(_ => Stop()),
+                        IconButton(MIcon.Details).OnClick(_ => ViewTask()),
+                        IconButton(MIcon.Delete, classes: "Danger")
+                            .IsEnabled(() => Item?.State != ResizeTaskState.Waiting && Item?.State != ResizeTaskState.Running)
+                            .OnClick(_ => DeleteTask())
+                    )
+            );
+    }
+
+    private void Start()
+    {
+        if (Item is not null)
+        {
+            Model.Start(Item);
+        }
+    }
+    private void Stop()
+    {
+        if (Item is not null)
+        {
+            Model.Stop(Item);
+        }
+    }
+    private void ViewTask()
+    {
+        if (Item is not null)
+        {
+            Model.ViewTask(Item);
+        }
+    }
+    private void DeleteTask()
+    {
+        if (Item is not null)
+        {
+            Model.DeleteTask(Item);
+        }
     }
 }
 
@@ -192,18 +236,39 @@ internal sealed class ImageResizePageModel : PZPageModel
     public BehaviorSubject<string?> OutputFile { get; init; } = new("");
     public BehaviorSubject<string?> OutputDirectory { get; init; } = new("");
 
-    public BehaviorSubject<ImageResizerFormat> Format { get; init; } = new(ImageResizerFormat.Jpeg);
-    public BehaviorSubject<int> Quality { get; init; } = new(80);
-    public BehaviorSubject<int> MaxSize { get; init; } = new(8192);
-    public BehaviorSubject<bool> Lossless { get; init; } = new(false);
+    public BehaviorSubject<ImageResizerFormat> Format { get; init; }
+    public BehaviorSubject<int> Quality { get; init; }
+    public BehaviorSubject<int> MaxSize { get; init; }
+    public BehaviorSubject<bool> Lossless { get; init; }
 
     public ReactiveList<ResizeTask> Tasks { get; init; } = new();
 
     private readonly NotificationService Notification;
-    public ImageResizePageModel(NotificationService notification)
+    private readonly DialogService Dialog;
+    public ImageResizePageModel(NotificationService notification, DialogService dialog, VariantsService variants)
     {
         Notification = notification;
+        Dialog = dialog;
         UpdateListTimer.Elapsed += UpdateListTimer_Elapsed;
+
+        if (!variants.GetVariant("ImageResize.Format", out ImageResizerFormat format)) format = ImageResizerFormat.Jpeg;
+        Format = new BehaviorSubject<ImageResizerFormat>(format);
+        if (!variants.GetVariant("ImageResize.Quality", out int quality)) quality = 80;
+        Quality = new BehaviorSubject<int>(quality);
+        if (!variants.GetVariant("ImageResize.MaxSize", out int maxSize)) maxSize = 1920;
+        MaxSize = new BehaviorSubject<int>(maxSize);
+        if (!variants.GetVariant("ImageResize.Lossless", out bool lossless)) lossless = false;
+        Lossless = new BehaviorSubject<bool>(lossless);
+
+        Format.Subscribe(f => variants.SetVariant("ImageResize.Format", $"{(int)f}"));
+        Quality.Subscribe(q => variants.SetVariant("ImageResize.Quality", $"{q}"));
+        MaxSize.Subscribe(m => variants.SetVariant("ImageResize.MaxSize", $"{m}"));
+        Lossless.Subscribe(l => variants.SetVariant("ImageResize.Lossless", $"{l}"));
+    }
+    public void ViewTask(ResizeTask task)
+    {
+        var content = new TaskDetailDialog(task);
+        _ = Dialog.ShowDialog(content);
     }
 
     public void OnSelectMode(SelectionChangedEventArgs e)
@@ -306,15 +371,15 @@ internal sealed class ImageResizePageModel : PZPageModel
     }
     public async void DeleteTask(ResizeTask task)
     {
-        if (task.State == ResizeTaskState.Ready || task.State == ResizeTaskState.Running)
+        if (task.State == ResizeTaskState.Waiting || task.State == ResizeTaskState.Running)
         {
             return;
         }
 
-        var confirm = PzDialogManager.DeleteConfirmDialog();
-        var res = await PzDialogManager.ShowDialog(confirm);
+        var confirm = DialogService.DeleteConfirmDialog();
+        var res = await Dialog.ShowDialog(confirm);
 
-        if (PzDialogManager.IsSureResult(res.Result))
+        if (DialogService.IsSureResult(res.Result))
         {
             Tasks.Remove(task);
         }
@@ -324,7 +389,8 @@ internal sealed class ImageResizePageModel : PZPageModel
     private readonly System.Timers.Timer UpdateListTimer = new(500);
     private void UpdateListTimer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
     {
-        Tasks.ForceNext(ChangedType.Replace, 0, 0);
+        // Tasks.ForceNext(ChangedType.Replace, 0, 0);
+        Tasks.FirstOrDefault(t => t.State == ResizeTaskState.Running)?.Update();
         if (!IsRunning) UpdateListTimer.Stop();
     }
     public void StartAll()
@@ -351,9 +417,19 @@ internal sealed class ImageResizePageModel : PZPageModel
 
     private async void ExcuteTask()
     {
+#if DEBUG
+        var provider = ApplicationContext.Current.GetInstance<ServiceProvider>();
+        var variants = provider.GetRequiredService<VariantsService>();
+        if (!variants.GetVariant("EnableDebug", out bool enableDebug)) enableDebug = false;
+        if (enableDebug)
+        {
+            TestExcuteTask();
+            return;
+        }
+#endif
         if (IsRunning) return;
 
-        var task = Tasks.First(t => t.State == ResizeTaskState.Ready);
+        var task = Tasks.First(t => t.State == ResizeTaskState.Waiting);
         if (task is null)
         {
             if (UpdateListTimer.Enabled) UpdateListTimer.Stop();
@@ -367,7 +443,7 @@ internal sealed class ImageResizePageModel : PZPageModel
         }
         else
         {
-            await ConvertDirectory(task);
+            await Task.Run(() => ConvertDirectory(task));
         }
         ExcuteTask();
     }
@@ -400,7 +476,7 @@ internal sealed class ImageResizePageModel : PZPageModel
             task.Error(ex.Message);
         }
     }
-    private static async Task ConvertDirectory(ResizeTask task)
+    private static void ConvertDirectory(ResizeTask task)
     {
         if (!System.IO.Directory.Exists(task.Source))
         {
@@ -419,26 +495,23 @@ internal sealed class ImageResizePageModel : PZPageModel
 
             using var cts = new CancellationTokenSource();
             var ct = cts.Token;
-            IProgress<int> progress = new Progress<int>(task.Progress);
-
             task.Start(imgs.Count(), () => cts.Cancel());
-            await Task.Run(() =>
+
+            var resizer = new ImageResizer(task.Format, task.Quality, task.MaxSize, task.Lossless);
+            int count = 0;
+            int total = imgs.Count();
+            foreach (var img in imgs)
             {
-                var resizer = new ImageResizer(task.Format, task.Quality, task.MaxSize, task.Lossless);
-                int count = 0;
-                int total = imgs.Count();
-                foreach (var img in imgs)
-                {
-                    if (ct.IsCancellationRequested) break;
+                if (ct.IsCancellationRequested) break;
 
-                    var retativePath = Path.GetRelativePath(task.Source, img);
-                    var outputPath = Path.Combine(task.Dest, retativePath);
-                    resizer.Resize(img, outputPath);
+                var retativePath = Path.GetRelativePath(task.Source, img);
+                var outputPath = Path.Combine(task.Dest, retativePath);
+                resizer.Resize(img, outputPath);
 
-                    count++;
-                    progress.Report(count);
-                }
-            }, cts.Token);
+                count++;
+                task.Progress(count);
+            }
+
             task.Complete();
         }
         catch (Exception ex)
@@ -450,5 +523,32 @@ internal sealed class ImageResizePageModel : PZPageModel
     {
         var files = System.IO.Directory.GetFiles(dir, "*", SearchOption.AllDirectories);
         return files.Where(f => ImageResizer.IsImageFile(f));
+    }
+
+    private async void TestExcuteTask()
+    {
+        if (IsRunning) return;
+
+        var task = Tasks.FirstOrDefault(t => t.State == ResizeTaskState.Waiting);
+        if (task is null)
+        {
+            if (UpdateListTimer.Enabled) UpdateListTimer.Stop();
+            return;
+        }
+
+        if (!UpdateListTimer.Enabled) UpdateListTimer.Start();
+        await Task.Run(() => DebugConvert(task));
+        TestExcuteTask();
+    }
+    private void DebugConvert(ResizeTask task)
+    {
+        task.Start(100, null);
+        for (var i = 0; i < 100; i++)
+        {
+            Thread.Sleep(1000);
+            task.Progress(i);
+            if (task.State != ResizeTaskState.Running) break;
+        }
+        task.Complete();
     }
 }

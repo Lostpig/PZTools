@@ -7,7 +7,7 @@ public enum ImageResizerFormat
     Jpeg,
     Png,
     Webp,
-    Avif,
+    Avif
 }
 
 internal sealed class ImageResizer
@@ -16,6 +16,17 @@ internal sealed class ImageResizer
     {
         var ext = Path.GetExtension(file).ToLower();
         return ext == ".jpg" || ext == ".jpeg" || ext == ".png";
+    }
+    public static string GetExtention(ImageResizerFormat format)
+    {
+        return format switch
+        {
+            ImageResizerFormat.Jpeg => ".jpg",
+            ImageResizerFormat.Png => ".png",
+            ImageResizerFormat.Webp => ".webp",
+            ImageResizerFormat.Avif => ".avif",
+            _ => throw new System.NotImplementedException(),
+        };
     }
 
     public ImageResizerFormat Format { get; init; }
@@ -30,14 +41,7 @@ internal sealed class ImageResizer
         Quality = quality;
         MaxSize = maxSize;
         Lossless = lossless;
-        Extension = format switch
-        {
-            ImageResizerFormat.Jpeg => ".jpg",
-            ImageResizerFormat.Png => ".png",
-            ImageResizerFormat.Webp => ".webp",
-            ImageResizerFormat.Avif => ".avif",
-            _ => throw new System.NotImplementedException(),
-        };
+        Extension = GetExtention(format);
     }
     private double ComputeResizeScale(int w, int h)
     {

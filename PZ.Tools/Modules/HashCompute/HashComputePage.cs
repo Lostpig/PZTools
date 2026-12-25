@@ -3,12 +3,11 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using PZ.RxAvalonia.Reactive;
-using PZ.Tools.Common;
-using PZ.Tools.Extensions;
+using PZ.RxAvalonia.Shared.Service;
 using PZ.Tools.Modules.Shared;
-using PZ.Tools.Services;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using LD = PZ.Localization.HashCompute;
 
 namespace PZ.Tools.Modules.HashCompute;
 
@@ -122,7 +121,7 @@ internal sealed class HashComputePage(HashComputePageModel Model) : PZPage
     }
 }
 
-internal sealed class HashComputePageModel(NotificationService Notification) : PZPageModel
+internal sealed class HashComputePageModel(NotificationService Notification, DialogService Dialog) : PZPageModel
 {
     public BehaviorSubject<string?> InputText { get; init; } = new("");
     public BehaviorSubject<string?> InputFile { get; init; } = new("");
@@ -206,7 +205,7 @@ internal sealed class HashComputePageModel(NotificationService Notification) : P
         bool isComplete = false;
         var cts = new CancellationTokenSource();
         var ct = cts.Token;
-        var dialogTask = PzDialogManager.ShowDialog(progressDialog);
+        var dialogTask = Dialog.ShowDialog(progressDialog);
 
         _ = dialogTask.ContinueWith((res) =>
         {
@@ -226,7 +225,7 @@ internal sealed class HashComputePageModel(NotificationService Notification) : P
         }
         else
         {
-            Notification.Warning(LD.MSG_HashTaskCanceled, LD.Warning);
+            Notification.Warning(LD.MSG_HashTaskCanceled);
         }
 
         Results.ReplaceAll(result ?? []);

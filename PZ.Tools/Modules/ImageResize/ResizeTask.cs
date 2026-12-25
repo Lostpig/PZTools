@@ -1,4 +1,7 @@
-﻿namespace PZ.Tools.Modules.ImageResize;
+﻿using System.Reactive.Subjects;
+using LD = PZ.Localization.ImageResize;
+
+namespace PZ.Tools.Modules.ImageResize;
 
 enum ResizeTaskMode
 {
@@ -7,8 +10,8 @@ enum ResizeTaskMode
 }
 enum ResizeTaskState
 {
-    Wait,
-    Ready,
+    Stop,
+    Waiting,
     Running,
     Complete,
     Error
@@ -19,8 +22,8 @@ internal sealed class ResizeTask(ResizeTaskMode mode, string source, string dest
     {
         return state switch
         {
-            ResizeTaskState.Wait => LD.Waiting,
-            ResizeTaskState.Ready => LD.Ready,
+            ResizeTaskState.Stop => LD.Stop,
+            ResizeTaskState.Waiting => LD.Waiting,
             ResizeTaskState.Running => LD.Running,
             ResizeTaskState.Complete => LD.Complete,
             ResizeTaskState.Error => LD.Error,
@@ -37,11 +40,14 @@ internal sealed class ResizeTask(ResizeTaskMode mode, string source, string dest
         };
     }
 
+    private Subject<System.Reactive.Unit> Changer { get; } = new();
+    public IObservable<System.Reactive.Unit> Changed => Changer;
+
     public ResizeTaskMode Mode { get; init; } = mode;
     public string ModeName => ModeText(Mode);
     public string Source { get; init; } = source;
-    public string Dest { get; init; } = dest;
-    public ResizeTaskState State { get; private set; } = ResizeTaskState.Wait;
+    public string Dest { get; init; } = Path.ChangeExtension(dest, ImageResizer.GetExtention(format));
+    public ResizeTaskState State { get; private set; } = ResizeTaskState.Stop;
     public string StateName => StateText(State);
 
     public ImageResizerFormat Format { get; init; } = format;
@@ -62,7 +68,8 @@ internal sealed class ResizeTask(ResizeTaskMode mode, string source, string dest
 
     public void Ready()
     {
-        if (State == ResizeTaskState.Wait) State = ResizeTaskState.Ready;
+        if (State == ResizeTaskState.Stop) State = ResizeTaskState.Waiting;
+        Update();
     }
     public void Start(int filesCount, Action? cta)
     {
@@ -70,6 +77,7 @@ internal sealed class ResizeTask(ResizeTaskMode mode, string source, string dest
         StartTime = DateTime.Now;
         FilesCount = filesCount;
         CancelAction = cta;
+        Update();
     }
     public void Progress(int count)
     {
@@ -77,30 +85,37 @@ internal sealed class ResizeTask(ResizeTaskMode mode, string source, string dest
     }
     public void Complete()
     {
+        ResizedCount = FilesCount;
         State = ResizeTaskState.Complete;
         EndTime = DateTime.Now;
         CancelAction = null;
+        Update();
     }
     public void Cancel()
     {
         // SingleFile 不支持取消
         if (State == ResizeTaskState.Running && Mode == ResizeTaskMode.Directory)
         {
-            State = ResizeTaskState.Wait;
+            State = ResizeTaskState.Stop;
             CancelAction?.Invoke();
             CancelAction = null;
         }
-        else if (State == ResizeTaskState.Ready)
+        else if (State == ResizeTaskState.Waiting)
         {
-            State = ResizeTaskState.Wait;
+            State = ResizeTaskState.Stop;
         }
-
+        Update();
     }
     public void Error(string errorMessage)
     {
         State = ResizeTaskState.Error;
         ErrorMessage = errorMessage;
         CancelAction = null;
+        Update();
+    }
+    public void Update() 
+    {
+        Changer.OnNext(System.Reactive.Unit.Default);
     }
 
     public TimeSpan Duration()

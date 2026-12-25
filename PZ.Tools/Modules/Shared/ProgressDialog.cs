@@ -1,18 +1,18 @@
-﻿using System.Reactive.Linq;
+﻿using PZ.RxAvalonia.Shared.Dialog;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
-using Ursa.Controls;
 
 namespace PZ.Tools.Modules.Shared;
 
 internal class ProgressDialog : DialogContentBase<bool>
 {
     public override DialogButton[] Buttons() => [
-            new DialogButton(LD.Cancel, DialogResult.Cancel) { Styles = ["Danger"] }
+            new DialogButton(LL.Base.Cancel, Uc.DialogResult.Cancel) { Styles = ["Danger"] }
         ];
-    public override bool Check(DialogResult buttonValue) => true;
-    public override PzDialogResult<bool> GetResult(DialogResult buttonValue)
+    public override bool Check(Uc.DialogResult buttonValue) => true;
+    public override DialogReturn<bool> GetReturn(Uc.DialogResult buttonValue)
     {
-        return new PzDialogResult<bool>(false, buttonValue);
+        return new DialogReturn<bool>(false, buttonValue);
     }
 
     public BehaviorSubject<TimeSpan> Duration { get; init; } = new(TimeSpan.Zero);
@@ -20,12 +20,12 @@ internal class ProgressDialog : DialogContentBase<bool>
     public BehaviorSubject<string> Infomation { get; init; } = new("");
     public void Complete()
     {
-        base.Close(DialogResult.OK);
+        base.Close(Uc.DialogResult.OK);
     }
 
     public ProgressDialog(string? title) : base()
     {
-        title = string.IsNullOrWhiteSpace(title) ? LD.Progress : title;
+        title = string.IsNullOrWhiteSpace(title) ? LL.Base.Progress : title;
 
         Width = 480;
         Height = 100;
@@ -34,7 +34,7 @@ internal class ProgressDialog : DialogContentBase<bool>
     }
     protected override Control Build()
     {
-        return VStackPanel(Extensions.Aligns.HCenter)
+        return VStackPanel(Aligns.HCenter)
             .Spacing(16)
             .Children(
                 PzText(Duration.Select(t => $"{t:hh\\:mm\\:ss}")),

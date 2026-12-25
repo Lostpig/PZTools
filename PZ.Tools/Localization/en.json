@@ -1,3 +1,117 @@
 ﻿{
-  "namespaces": []
+  "namespaces": [
+    {
+      "namespace": "Base",
+      "fields": {
+        "OK": "_MISS_OK",
+        "Cancel": "_MISS_Cancel",
+        "Open": "_MISS_Open",
+        "Close": "_MISS_Close",
+        "Theme": "_MISS_Theme",
+        "Light": "_MISS_Light",
+        "Dark": "_MISS_Dark",
+        "Delete": "_MISS_Delete",
+        "Confirm": "_MISS_Confirm",
+        "Alert": "_MISS_Alert",
+        "Success": "_MISS_Success",
+        "Warning": "_MISS_Warning",
+        "Error": "_MISS_Error",
+        "Info": "_MISS_Info",
+        "Progress": "_MISS_Progress",
+        "Title": "_MISS_Title",
+        "Result": "_MISS_Result",
+        "Language": "_MISS_Language",
+        "MSG_SureToDelete": "_MISS_MSG_SureToDelete"
+      }
+    },
+    {
+      "namespace": "Modules",
+      "fields": {
+        "FileScanner": "_MISS_FileScanner",
+        "HashCompute": "_MISS_HashCompute",
+        "ImageResize": "_MISS_ImageResize",
+        "Settings": "_MISS_Settings"
+      }
+    },
+    {
+      "namespace": "FileScanner",
+      "fields": {
+        "Directory": "_MISS_Directory",
+        "ChooseDirectory": "_MISS_ChooseDirectory",
+        "Scan": "_MISS_Scan",
+        "Extension": "_MISS_Extension",
+        "Count": "_MISS_Count",
+        "MSG_DirNotChoose": "_MISS_MSG_DirNotChoose",
+        "MSG_DirNotExists": "_MISS_MSG_DirNotExists"
+      }
+    },
+    {
+      "namespace": "HashCompute",
+      "fields": {
+        "Text": "_MISS_Text",
+        "File": "_MISS_File",
+        "ChooseFile": "_MISS_ChooseFile",
+        "HashAlgorithm": "_MISS_HashAlgorithm",
+        "Compute": "_MISS_Compute",
+        "Result": "_MISS_Result",
+        "MSG_TextEmpty": "_MISS_MSG_TextEmpty",
+        "MSG_FileNotChoose": "_MISS_MSG_FileNotChoose",
+        "HashComputing": "_MISS_HashComputing",
+        "MSG_HashTaskCanceled": "_MISS_MSG_HashTaskCanceled",
+        "MSG_HashTaskComplete": "_MISS_MSG_HashTaskComplete"
+      }
+    },
+    {
+      "namespace": "ImageResize",
+      "fields": {
+        "File": "_MISS_File",
+        "ChooseFile": "_MISS_ChooseFile",
+        "Output": "_MISS_Output",
+        "ChooseOutput": "_MISS_ChooseOutput",
+        "Directory": "_MISS_Directory",
+        "ChooseDirectory": "_MISS_ChooseDirectory",
+        "Format": "_MISS_Format",
+        "Quality": "_MISS_Quality",
+        "MaxSize": "_MISS_MaxSize",
+        "LossLess": "_MISS_LossLess",
+        "AddTask": "_MISS_AddTask",
+        "StartAll": "_MISS_StartAll",
+        "StopAll": "_MISS_StopAll",
+        "AddTime": "_MISS_AddTime",
+        "Source": "_MISS_Source",
+        "Destination": "_MISS_Destination",
+        "State": "_MISS_State",
+        "Duration": "_MISS_Duration",
+        "Action": "_MISS_Action",
+        "Detail": "_MISS_Detail",
+        "TaskDetail": "_MISS_TaskDetail",
+        "Mode": "_MISS_Mode",
+        "Options": "_MISS_Options",
+        "Progress": "_MISS_Progress",
+        "ErrorMessage": "_MISS_ErrorMessage",
+        "Waiting": "_MISS_Waiting",
+        "Stop": "_MISS_Stop",
+        "Running": "_MISS_Running",
+        "Complete": "_MISS_Complete",
+        "Error": "_MISS_Error",
+        "SingleFile": "_MISS_SingleFile",
+        "MSG_FileNotChoose": "_MISS_MSG_FileNotChoose",
+        "MSG_OutputNotChoose": "_MISS_MSG_OutputNotChoose",
+        "MSG_DirNotChoose": "_MISS_MSG_DirNotChoose",
+        "MSG_FileNotExists": "_MISS_MSG_FileNotExists",
+        "MSG_FileAlreadyExists": "_MISS_MSG_FileAlreadyExists",
+        "MSG_DirNotExists": "_MISS_MSG_DirNotExists",
+        "MSG_NoImagesFound": "_MISS_MSG_NoImagesFound"
+      }
+    },
+    {
+      "namespace": "Settings",
+      "fields": {
+        "Setting": "_MISS_Setting",
+        "Language": "_MISS_Language",
+        "Theme": "_MISS_Theme",
+        "Variants": "_MISS_Variants"
+      }
+    }
+  ]
 }

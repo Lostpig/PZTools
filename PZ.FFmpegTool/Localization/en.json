@@ -30,11 +30,43 @@
     {
       "namespace": "Pages",
       "fields": {
+        "TaskQueue": "_MISS_TaskQueue",
         "PresetManager": "_MISS_PresetManager",
         "FilesScanner": "_MISS_FilesScanner",
-        "PresetRule": "_MISS_PresetRule",
+        "ConfigRule": "_MISS_ConfigRule",
         "OutputRule": "_MISS_OutputRule",
         "Settings": "_MISS_Settings"
+      }
+    },
+    {
+      "namespace": "TaskQueue",
+      "fields": {
+        "CreateTask": "_MISS_CreateTask",
+        "Start": "_MISS_Start",
+        "Stop": "_MISS_Stop",
+        "StartAll": "_MISS_StartAll",
+        "StopAll": "_MISS_StopAll",
+        "All": "_MISS_All",
+        "Completed": "_MISS_Completed",
+        "UnCompleted": "_MISS_UnCompleted",
+        "FileName": "_MISS_FileName",
+        "Status": "_MISS_Status",
+        "Progress": "_MISS_Progress",
+        "Speed": "_MISS_Speed",
+        "Size": "_MISS_Size",
+        "Duration": "_MISS_Duration",
+        "Pending": "_MISS_Pending",
+        "Running": "_MISS_Running",
+        "Failed": "_MISS_Failed",
+        "Input": "_MISS_Input",
+        "Output": "_MISS_Output",
+        "MSG_FileNotExists": "_MISS_MSG_FileNotExists",
+        "Command": "_MISS_Command",
+        "PracticalCommand": "_MISS_PracticalCommand",
+        "Config": "_MISS_Config",
+        "Load": "_MISS_Load",
+        "Choose": "_MISS_Choose",
+        "MSG_FfmpegNotSetOrNotExists": "_MISS_MSG_FfmpegNotSetOrNotExists"
       }
     },
     {
@@ -42,12 +74,30 @@
       "fields": {
         "Preset": "_MISS_Preset",
         "Add": "_MISS_Add",
-        "Count": "_MISS_Count",
+        "Edit": "_MISS_Edit",
+        "Create": "_MISS_Create",
+        "Delete": "_MISS_Delete",
+        "Name": "_MISS_Name",
         "Label": "_MISS_Label",
         "Remark": "_MISS_Remark",
         "Command": "_MISS_Command",
+        "CommandPreview": "_MISS_CommandPreview",
         "UpdateTime": "_MISS_UpdateTime",
-        "MSG_PresetCannotDelete": "_MISS_MSG_PresetCannotDelete"
+        "Order": "_MISS_Order",
+        "Export": "_MISS_Export",
+        "Import": "_MISS_Import",
+        "MSG_ImportSuccess": "_MISS_MSG_ImportSuccess",
+        "MSG_ExportSuccess": "_MISS_MSG_ExportSuccess",
+        "MSG_PresetCannotDelete": "_MISS_MSG_PresetCannotDelete",
+        "NewPreset": "_MISS_NewPreset",
+        "Parameter": "_MISS_Parameter",
+        "Banner": "_MISS_Banner",
+        "Overwrite": "_MISS_Overwrite",
+        "Decoder": "_MISS_Decoder",
+        "Input": "_MISS_Input",
+        "VideoCoder": "_MISS_VideoCoder",
+        "AudioCoder": "_MISS_AudioCoder",
+        "Output": "_MISS_Output"
       }
     },
     {
@@ -68,7 +118,10 @@
     {
       "namespace": "Settings",
       "fields": {
-        "Variants": "_MISS_Variants"
+        "Variants": "_MISS_Variants",
+        "FfmpegPath": "_MISS_FfmpegPath",
+        "Choose": "_MISS_Choose",
+        "MSG_NotFfmpegexe": "_MISS_MSG_NotFfmpegexe"
       }
     }
   ]
