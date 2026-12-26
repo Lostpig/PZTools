@@ -221,11 +221,9 @@ internal class PresetItemModel
         };
     }
 
-    private PresetItemModel()
-    {
+    [JsonConstructor]
+    public PresetItemModel() {}
 
-    }
-    
     public static PresetItemModel Load(Tables.Preset preset)
     {
         var model = new PresetItemModel
@@ -407,19 +405,8 @@ internal sealed class PresetManagerPageModel : PZPageModel
         {
             try
             {
-                JsonObject jsonObject = [];
-                jsonObject.Add("version", DBService.DBVersion);
-                jsonObject.Add("signature", Utility.ToSha256("PZFF.PRESET"));
-
-                var presets = JsonSerializer.SerializeToNode(Presets.ToArray());
-                jsonObject.Add("presets", presets);
-
-                var jsonText = jsonObject.ToJsonString(new JsonSerializerOptions
-                {
-                    WriteIndented = true
-                });
-
-                File.WriteAllText(file.Path.LocalPath, jsonText);
+                var path = file.Path.LocalPath;
+                DataTransform.ExportJson(path, "preset", Presets.ToArray());
                 Notification.Success(LD.MSG_ExportSuccess);
             }
             catch (Exception ex)
@@ -442,18 +429,7 @@ internal sealed class PresetManagerPageModel : PZPageModel
             try
             {
                 var path = result[0].Path.LocalPath;
-                string jsonStr = File.ReadAllText(path);
-                JsonNode root = JsonNode.Parse(jsonStr) ?? throw new NotSupportedException("Import file is not a json file");
-
-                int version = root["version"]?.GetValue<int>() ?? -1;
-                string sign = root["signature"]?.GetValue<string>() ?? "";
-                if (version != DBService.DBVersion || sign != Utility.ToSha256("PZFF.PRESET"))
-                {
-                    throw new NotSupportedException("Not support json file to import");
-                }
-
-                var node = root["presets"];
-                var presets = node.Deserialize<PresetItemModel[]>();
+                var presets = DataTransform.ImportJson<PresetItemModel>(path, "preset");
                 if (presets != null && presets.Length > 0)
                 {
                     DB.Conn.RunInTransaction(() =>

@@ -21,7 +21,6 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
                 .TextAlignment(TextAlignment.Right),
         }
     ];
-
     private static readonly string[] ThemeNames = ["default", "dark", "light"];
 
     protected override IEnumerable<IDisposable> WhenActivate()
@@ -81,8 +80,11 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
         return new Border()
             .Padding(16)
             .Child(
-                HStackPanel().Children(
-                    PzButton(() => LD.Variants, "H4").OnClick(_ => Model.ShowVariants())
+                HStackPanel()
+                .Spacing(16)
+                .Children(
+                    PzButton(() => LD.Variants, "H4").OnClick(_ => Model.ShowVariants()),
+                    PzButton(() => LD.OpenLogDir).Width(150).OnClick(_ => Model.OpenLogDir())
                 )
             );
     }
@@ -95,7 +97,6 @@ internal sealed class SettingsPage(SettingsPageModel Model, TranslateService Tra
                 BuildVariantsPanel().Row(1)
             );
     }
-
 }
 
 internal sealed class SettingsPageModel(TranslateService Translate, VariantsService Variants, DialogService Dialog) : PZPageModel
@@ -174,6 +175,19 @@ internal sealed class SettingsPageModel(TranslateService Translate, VariantsServ
 
             Variants.SetVariant(VariantFields.FfmpegPath, p);
             FfmpegPath.OnNext(p);
+        }
+    }
+    public void OpenLogDir()
+    {
+        var path = LogService.LogDirPath;
+        if (path is not null && System.IO.Directory.Exists(path))
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = path,
+                UseShellExecute = true,
+                Verb = "open"
+            });
         }
     }
 }

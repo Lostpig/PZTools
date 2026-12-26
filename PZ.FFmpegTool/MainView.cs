@@ -74,7 +74,7 @@ internal class MainView : PZComponent
         var micon = MaterialIcon(p.Icon, 24).BindClass(_router.CurrentPage.Select(c => c == p), "Active");
         var header = HStackPanel().Spacing(8)
                 .Children(
-                PzText(() => p.PageName).FontSize(16).Align(Aligns.VCenter),
+                PzText(() => p.PageName).Align(Aligns.VCenter),
                 new Label()
                     .IsVisible(p.Status.Select(s => !string.IsNullOrEmpty(s)))
                     .Content(p.Status)
@@ -105,7 +105,7 @@ internal class MainView : PZComponent
             Header = VStackPanel(Aligns.HCenter)
                 .Margin(8, 32, 8, 24)
                 .Children(
-                    PzText("PZ.FFmpegTool", "H3")
+                    PzText("PZ.FFmpegTool", "H4")
                         .Theme(StaticResource<ControlTheme>("TitleTextBlock"))
                         .Align(Aligns.HCenter),
                     PzText(version, "Tertiary")
