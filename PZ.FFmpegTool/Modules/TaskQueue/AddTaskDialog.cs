@@ -37,7 +37,7 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
     protected override void OnCreated()
     {
         Width = 560;
-        Icon = MIcon.Create;
+        Icon = MIcon.ImageAdd;
         Title = LD.CreateTask;
         RegisterDataValidation();
     }
@@ -75,7 +75,7 @@ internal sealed class AddTaskDialog : DialogContentBase<Tables.FfMpegTask>
                                 .IsReadOnly(true)
                                 .Validation(DataValidations.Required())
                         ),
-                    HStackPanel().FormLabel(() => LD.Config)
+                    HStackPanel().FormLabel(() => LD.Preset)
                         .Spacing(8)
                         .Children(
                             new ComboBox()

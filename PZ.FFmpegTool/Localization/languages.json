@@ -44,7 +44,7 @@
         "TaskQueue",
         "PresetManager",
         "FilesScanner",
-        "ConfigRule",
+        "PresetRule",
         "OutputRule",
         "Settings"
       ]
@@ -74,9 +74,20 @@
         "MSG_FileNotExists",
         "Command",
         "PracticalCommand",
-        "Config",
+        "Preset",
         "Load",
         "Choose",
+        "ViewDetail",
+        "TaskDetail",
+        "TaskInfo",
+        "TaskStatus",
+        "TaskLog",
+        "Log",
+        "Elapsed",
+        "InputSize",
+        "OutputSize",
+        "UpdateTime",
+        "CreateTime",
         "MSG_FfmpegNotSetOrNotExists"
       ]
     },

@@ -41,6 +41,7 @@ internal sealed class DevPage(PageRouter router, DialogService dialog) : PZPage(
                 PzButton("Show Progress").OnClick(_ => ShowProgress()),
                 HStackPanel().Spacing(8).Children(
                     children: Routes.Pages
+                        .Where(p => !p.IsSeparator)
                         .Select(p => PzButton("Goto " + p.PageName).OnClick(_ => GotoPage(p.Key)))
                         .ToArray()
                 )

@@ -72,7 +72,7 @@ internal sealed class PresetManagerPage(PresetManagerPageModel Model) : PZPage
                 PzText(() => LD.Preset).Align(Aligns.VCenter),
                 PresetBox,
                 IconButton(MIcon.Add, () => LD.Create).OnClick(_ => Model.Create()),
-                IconButton(MIcon.Remove, () => LD.Delete).OnClick(_ => Model.Delete())
+                IconButton(MIcon.Remove, () => LD.Delete, classes: "Danger").OnClick(_ => Model.Delete())
             )
             .RChildren(
                 IconButton(MIcon.FileExport, () => LD.Export, classes: "Warning").OnClick(_ => Model.Export()),

@@ -71,10 +71,10 @@ internal class MainView : PZComponent
             return new NavMenuItem() { IsSeparator = true };
         }
 
-        var micon = MaterialIcon(p.Icon, 16).BindClass(_router.CurrentPage.Select(c => c == p), "Active");
+        var micon = MaterialIcon(p.Icon, 24).BindClass(_router.CurrentPage.Select(c => c == p), "Active");
         var header = HStackPanel().Spacing(8)
                 .Children(
-                PzText(() => p.PageName),
+                PzText(() => p.PageName).FontSize(16).Align(Aligns.VCenter),
                 new Label()
                     .IsVisible(p.Status.Select(s => !string.IsNullOrEmpty(s)))
                     .Content(p.Status)
@@ -100,12 +100,12 @@ internal class MainView : PZComponent
 
         var menu = new NavMenu
         {
-            ExpandWidth = 240,
+            ExpandWidth = 280,
             IsHorizontalCollapsed = false,
             Header = VStackPanel(Aligns.HCenter)
                 .Margin(8, 32, 8, 24)
                 .Children(
-                    PzText("PZ.FFmpegTool", "H4")
+                    PzText("PZ.FFmpegTool", "H3")
                         .Theme(StaticResource<ControlTheme>("TitleTextBlock"))
                         .Align(Aligns.HCenter),
                     PzText(version, "Tertiary")

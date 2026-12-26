@@ -1,6 +1,6 @@
 ﻿namespace PZ.FFmpegTool.Modules.Shared;
 
-internal class NotFoundPage : ComponentBase
+internal class NotFoundPage : PZPage
 {
     protected override Control Build()
     {

@@ -6,7 +6,7 @@ namespace PZ.FFmpegTool.Services;
 
 internal sealed class DBService : IDisposable
 {
-    public const int DBVersion = 2;
+    public const int DBVersion = 3;
     const string DBVersionKey = "db_version";
     private readonly string _dbPath;
     public SQLiteConnection Conn { get; init; }

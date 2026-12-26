@@ -4,6 +4,7 @@ using Avalonia.Styling;
 using PZ.FFmpegTool.Common;
 using PZ.FFmpegTool.Modules.Shared;
 using PZ.FFmpegTool.Services;
+using PZ.RxAvalonia.DataValidations;
 using PZ.RxAvalonia.Reactive;
 using PZ.RxAvalonia.Shared;
 using PZ.RxAvalonia.Shared.Components;
@@ -11,6 +12,7 @@ using PZ.RxAvalonia.Shared.Extension;
 using PZ.RxAvalonia.Shared.Service;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive.Subjects;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 using LD = PZ.Localization.TaskQueue;
 
 namespace PZ.FFmpegTool.Modules.TaskQueue;
@@ -22,7 +24,7 @@ internal sealed class TaskQueuePage(TaskQueuePageModel Model) : PZPage
     {
         var content = PzDock().HorizontalSpacing(8)
             .LChildren(
-                IconButton(MIcon.Create, () => LD.CreateTask)
+                IconButton(MIcon.ImageAdd, () => LD.CreateTask)
                     .OnClick(_ => Model.Add())
             )
             .RChildren(
@@ -146,13 +148,18 @@ internal sealed class TaskListItem(TaskQueuePageModel model) : PZComponent, ILis
                 PzText(() => $"{Item?.Elapsed ?? TimeSpan.Zero:hh\\:mm\\:ss}").Col(5),
                 HStackPanel(Aligns.HCenter).Col(6).Spacing(10).Children(
                         IconButton(MIcon.Play, classes: "Success")
+                            .ToolTip(() => LD.Start)
                             .IsVisible(() => Inner?.Status == Tables.TaskStatus.Stop)
                             .OnClick(_ => Start()),
                         IconButton(MIcon.Stop, classes: "Danger")
+                            .ToolTip(() => LD.Stop)
                             .IsVisible(() => Inner?.Status == Tables.TaskStatus.Pending || Inner?.Status == Tables.TaskStatus.Running)
                             .OnClick(_ => Stop()),
-                        IconButton(MIcon.Details).OnClick(_ => ViewTask()),
+                        IconButton(MIcon.FileDocumentBoxSearch)
+                            .ToolTip(() => LD.ViewDetail)
+                            .OnClick(_ => ViewTask()),
                         IconButton(MIcon.Delete, classes: "Danger")
+                            .ToolTip(() => LL.Base.Delete)
                             .IsEnabled(() => Inner?.Status != Tables.TaskStatus.Pending && Inner?.Status != Tables.TaskStatus.Running)
                             .OnClick(_ => DeleteTask())
                     )
@@ -238,7 +245,8 @@ internal sealed class TaskQueuePageModel(DialogService Dialog, DBService DB, Var
     }
     public void Detail(TaskContext ctx)
     {
-        
+        var content = new TaskDetailDialog(ctx.Task);
+        _ = Dialog.ShowDialog(content);
     }
     public async void Delete(TaskContext ctx)
     {

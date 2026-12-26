@@ -33,10 +33,13 @@ internal sealed class FfMpegTask
     public string Log { get; set; } = string.Empty;
     [Column("elapsed")]
     public TimeSpan Elapsed { get; set; } = TimeSpan.Zero;
+    [Column("duration")]
+    public TimeSpan Duration { get; set; } = TimeSpan.Zero;
     [Column("input_size")]
     public long InputSize { get; set; } = 0L;
     [Column("output_size")]
     public long OutputSize { get; set; } = 0L;
+
 
     [Ignore]
     public string FileName => Path.GetFileName(Input);
@@ -52,4 +55,6 @@ internal sealed class FfMpegTask
     };
     [Ignore]
     public string ElapsedText => Elapsed.ToString(@"hh\:mm\:ss");
+    [Ignore]
+    public string DurationText => Duration.ToString(@"hh\:mm\:ss");
 }

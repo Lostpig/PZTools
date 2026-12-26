@@ -8,10 +8,13 @@ namespace PZ.FFmpegTool;
 internal class Routes
 {
     static public readonly NavItem[] Pages = [
-        new("TaskQueue", () => LL.Pages.TaskQueue, MIcon.Queue, typeof(Modules.TaskQueue.TaskQueuePage)),
+        new("TaskQueue", () => LL.Pages.TaskQueue, MIcon.ListBoxOutline, typeof(Modules.TaskQueue.TaskQueuePage)),
         NavItem.Separator,
         new("PresetManager", () => LL.Pages.PresetManager, MIcon.Files, typeof(Modules.PresetManager.PresetManagerPage)),
-        new("FilesScanner", () => LL.Pages.FilesScanner, MIcon.Files, typeof(Modules.FilesScanner.FilesScannerPage)),
+        new("FilesScanner", () => LL.Pages.FilesScanner, MIcon.FileFind, typeof(Modules.FilesScanner.FilesScannerPage)),
+        NavItem.Separator,
+        new("PresetRule", () => LL.Pages.PresetRule, MIcon.CardBulletedSettings, typeof(Modules.Shared.NotFoundPage)),
+        new("OutputRule", () => LL.Pages.OutputRule, MIcon.BoxSettings, typeof(Modules.Shared.NotFoundPage)),
         NavItem.Separator,
         new("Setting", () => LL.Pages.Settings, MIcon.Settings, typeof(Modules.Settings.SettingsPage)),
 #if DEBUG

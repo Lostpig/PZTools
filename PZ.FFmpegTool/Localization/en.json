@@ -33,7 +33,7 @@
         "TaskQueue": "_MISS_TaskQueue",
         "PresetManager": "_MISS_PresetManager",
         "FilesScanner": "_MISS_FilesScanner",
-        "ConfigRule": "_MISS_ConfigRule",
+        "PresetRule": "_MISS_PresetRule",
         "OutputRule": "_MISS_OutputRule",
         "Settings": "_MISS_Settings"
       }
@@ -63,9 +63,20 @@
         "MSG_FileNotExists": "_MISS_MSG_FileNotExists",
         "Command": "_MISS_Command",
         "PracticalCommand": "_MISS_PracticalCommand",
-        "Config": "_MISS_Config",
+        "Preset": "_MISS_Preset",
         "Load": "_MISS_Load",
         "Choose": "_MISS_Choose",
+        "ViewDetail": "_MISS_ViewDetail",
+        "TaskDetail": "_MISS_TaskDetail",
+        "TaskInfo": "_MISS_TaskInfo",
+        "TaskStatus": "_MISS_TaskStatus",
+        "TaskLog": "_MISS_TaskLog",
+        "Log": "_MISS_Log",
+        "Elapsed": "_MISS_Elapsed",
+        "InputSize": "_MISS_InputSize",
+        "OutputSize": "_MISS_OutputSize",
+        "UpdateTime": "_MISS_UpdateTime",
+        "CreateTime": "_MISS_CreateTime",
         "MSG_FfmpegNotSetOrNotExists": "_MISS_MSG_FfmpegNotSetOrNotExists"
       }
     },

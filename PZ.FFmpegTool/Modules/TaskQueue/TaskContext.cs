@@ -114,7 +114,10 @@ internal sealed class TaskContext : IDisposable
             Task.Status = CancelFlag ? Tables.TaskStatus.Stop : Tables.TaskStatus.Failed;
         }
 
-        Task.Log = errMsg;
+        string errLog = string.Join(Environment.NewLine, ErrorLogCache ?? []);
+        Task.Log = errMsg + Environment.NewLine + errLog;
+        Logger.Log("ffmpeg task error, source: " + Task.Input);
+        Logger.Log(errLog);
     }
     private void Complete()
     {
@@ -127,6 +130,7 @@ internal sealed class TaskContext : IDisposable
             Task.OutputSize = output.Length;
             Task.Status = Tables.TaskStatus.Completed;
             Task.Elapsed = DateTime.Now - StartTime;
+            Task.Duration = InputMeta?.Duration ?? TimeSpan.Zero;
         }
     }
     private async Task Excute(string ffPath)
@@ -182,6 +186,8 @@ internal sealed class TaskContext : IDisposable
     {
         return FfmpegCommand.FormatCommand(Task.Command, Task.Input, Task.Output);
     }
+
+    private List<string>? ErrorLogCache = null;
     private void OutputDataReceived(object sender, DataReceivedEventArgs e)
     {
         if (!string.IsNullOrEmpty(e.Data))
@@ -197,8 +203,10 @@ internal sealed class TaskContext : IDisposable
             }
             else if (log.Type == LogType.Error)
             {
-                Logger.Log("ffmpeg task error, source: " + Task.Input);
-                Logger.Log(log.Message);
+                // Logger.Log("ffmpeg task error, source: " + Task.Input);
+                // Logger.Log(log.Message);
+                ErrorLogCache ??= [];
+                ErrorLogCache.Add(log.Message);
             }
         }
     }
